@@ -101,6 +101,49 @@ export default function HomePage() {
           <p className="mt-3 text-sm font-semibold text-teal-600 dark:text-teal-400">{d.doctorCount ?? 0} specialists →</p>
         </Link>)}</div>}
     </div></section>
-    </>}
+
+    {/* How it works */}
+    <section id="how-it-works" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-16 sm:px-6">
+      <SectionHeading eyebrow="How CareSync Works" title="Booked in four simple steps" sub="No phone calls, no queues at the clinic desk. Your slot is reserved the moment you pay." />
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+        {[[Search, "1. Find your doctor", "Search by specialty, city, fee or rating. Every profile shows qualifications, BMDC registration and real reviews."],
+          [CalendarCheck, "2. Pick a slot", "Choose an open date and time — video call from home or in-clinic visit. Slots update in real time."],
+          [CreditCard, "3. Instant payment", "Pay securely through SSLCommerz with bKash, Nagad, cards or net banking. Get a PDF invoice instantly."],
+          [Stethoscope, "4. Get consultation", "Meet your doctor, receive your prescription and notes right inside your CareSync dashboard."]].map(([Icon, title, text]: any) =>
+          <div key={title} className="card h-full p-6"><span className="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-50 text-teal-600 dark:bg-teal-900/30 dark:text-teal-300"><Icon className="h-6 w-6" /></span><h3 className="mt-4 font-bold text-slate-900 dark:text-white">{title}</h3><p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{text}</p></div>)}
+      </div>
+      <div className="mt-10 text-center"><Link href="/how-it-works" className="btn-outline">See the full guide <ArrowRight className="h-4 w-4" /></Link></div>
+    </section>
+
+    {/* Testimonials */}
+    {testis.length > 0 && <section className="bg-gradient-to-br from-teal-700 to-emerald-700 py-16 text-white"><div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
+      <p className="text-xs font-bold uppercase tracking-widest text-teal-200">Patient Stories</p>
+      <h2 className="mt-2 text-3xl font-extrabold">Trusted across Bangladesh</h2>
+      {t && <div key={t.id} className="mt-8">
+        <div className="flex justify-center gap-1">{Array.from({ length: 5 }).map((_, i) => <Star key={i} className={`h-5 w-5 ${i < (t.rating || 5) ? "fill-amber-300 text-amber-300" : "text-white/40"}`} />)}</div>
+        <blockquote className="mx-auto mt-5 max-w-2xl text-xl leading-relaxed">“{t.text}”</blockquote>
+        <p className="mt-5 font-bold">{t.name}{t.location ? ` · ${t.location}` : ""}</p>
+        {t.doctorName && <p className="text-sm text-teal-100">Consulted {t.doctorName}</p>}
+      </div>}
+      <div className="mt-8 flex items-center justify-center gap-4">
+        <button aria-label="Previous story" onClick={() => setSlide((slide - 1 + testis.length) % testis.length)} className="rounded-full bg-white/15 p-2.5 transition hover:bg-white/30"><ChevronLeft className="h-5 w-5" /></button>
+        <div className="flex gap-2">{testis.map((x, i) => <button key={x.id} aria-label={`Story ${i + 1}`} onClick={() => setSlide(i)} className={`h-2 rounded-full transition-all ${i === slide ? "w-7 bg-white" : "w-2 bg-white/40"}`} />)}</div>
+        <button aria-label="Next story" onClick={() => setSlide((slide + 1) % testis.length)} className="rounded-full bg-white/15 p-2.5 transition hover:bg-white/30"><ChevronRight className="h-5 w-5" /></button>
+      </div>
+    </div></section>}
+
+    {/* CTA */}
+    <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+      <div className="relative overflow-hidden rounded-3xl bg-[#0a1628] px-6 py-14 text-center text-white sm:px-12">
+        <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-teal-500/25 blur-3xl" />
+        <HeartPulse className="relative mx-auto h-12 w-12 text-teal-400" />
+        <h2 className="relative mx-auto mt-4 max-w-2xl text-3xl font-extrabold sm:text-4xl">Not sure which specialist you need?</h2>
+        <p className="relative mx-auto mt-3 max-w-xl text-slate-300">Describe your symptoms to our AI Health Assistant. It suggests the right department and matching doctors near you — free, in seconds.</p>
+        <div className="relative mt-8 flex flex-wrap justify-center gap-3">
+          <Link href="/ai-assistant" className="btn-primary !px-7 !py-3">Ask the AI Assistant</Link>
+          <Link href="/doctors" className="inline-flex items-center gap-2 rounded-xl border border-white/30 px-7 py-3 text-sm font-semibold transition hover:bg-white/10">Browse Specialists</Link>
+        </div>
+      </div>
+    </section></>}
   </div>;
 }
