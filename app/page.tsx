@@ -69,5 +69,38 @@ export default function HomePage() {
         </motion.div>
       </div>
     </section>
+
+    {/* Stats */}
+    <section className="mx-auto -mt-0 max-w-7xl px-4 py-12 sm:px-6">
+      {loading ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{[1,2,3,4].map(i => <Skeleton key={i} className="h-28" />)}</div>
+      : stats && <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {[[`${Number(stats.consultations || 0).toLocaleString()}+`, "Consultations completed"], [`${stats.satisfaction ?? "—"}%`, "Patient satisfaction"], [`${stats.doctors ?? "—"}+`, "Verified specialists"], [`${stats.clinics ?? "—"}+`, "Partner clinics & hospitals"]].map(([v, l]) =>
+          <div key={l} className="card p-6 text-center"><p className="text-3xl font-extrabold text-teal-600 dark:text-teal-400">{v}</p><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{l}</p></div>)}
+      </div>}
+    </section>
+
+    {error ? <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6"><ErrorState message={error} onRetry={load} /></section> : <>
+    {/* Featured */}
+    <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <SectionHeading eyebrow="Featured Specialists" title="Top-rated doctors, ready to book" sub="Hand-picked, BMDC-verified specialists with real patient reviews and open slots this week." />
+      {loading ? <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{[1,2,3,4].map(i => <CardSkeleton key={i} />)}</div>
+      : doctors.length ? <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{doctors.slice(0, 8).map(d => <DoctorCard key={d.id} doctor={d} saved={savedIds.includes(d.id)} onToggleSave={toggleSave} />)}</div>
+      : <p className="text-center text-slate-500">No featured specialists yet — browse all doctors instead.</p>}
+      <div className="mt-10 text-center"><Link href="/doctors" className="btn-outline">View all specialists <ArrowRight className="h-4 w-4" /></Link></div>
+    </section>
+
+    {/* Departments */}
+    <section className="bg-white py-16 dark:bg-slate-900/50"><div className="mx-auto max-w-7xl px-4 sm:px-6">
+      <SectionHeading eyebrow="Browse by Department" title="Care for every part of you" sub="From cardiology to pediatrics — choose a department to see its specialists and open slots." />
+      {loading ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{[1,2,3,4,5,6,7,8].map(i => <Skeleton key={i} className="h-36" />)}</div>
+      : <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{depts.map(d =>
+        <Link key={d.id} href={`/doctors?department=${encodeURIComponent(d.name)}`} className="card group p-6 transition hover:-translate-y-1 hover:border-teal-300 hover:shadow-lg">
+          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white shadow-md shadow-teal-600/20"><DeptIcon name={d.icon || d.name} /></span>
+          <h3 className="mt-4 font-bold text-slate-900 group-hover:text-teal-600 dark:text-white">{d.name}</h3>
+          {d.description && <p className="mt-1 line-clamp-2 text-sm text-slate-500 dark:text-slate-400">{d.description}</p>}
+          <p className="mt-3 text-sm font-semibold text-teal-600 dark:text-teal-400">{d.doctorCount ?? 0} specialists →</p>
+        </Link>)}</div>}
+    </div></section>
+    </>}
   </div>;
 }
