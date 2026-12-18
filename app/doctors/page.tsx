@@ -61,6 +61,11 @@ function DoctorsInner() {
       : doctors.length ? <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{doctors.map(d => <DoctorCard key={d.id} doctor={d} saved={savedIds.includes(d.id)} onToggleSave={toggleSave} />)}</div>
       : <EmptyState title="No specialists match your filters" sub="Try a different city, widen the fee range, or clear the department filter to see more doctors." />}
     </div>
+    {pages > 1 && <div className="mt-10 flex items-center justify-center gap-2">
+      <button disabled={page <= 1} onClick={() => setPage(page - 1)} className="btn-outline !px-3"><ChevronLeft className="h-4 w-4" /></button>
+      {Array.from({ length: pages }).map((_, i) => <button key={i} onClick={() => setPage(i + 1)} className={page === i + 1 ? "btn-primary !px-4" : "btn-outline !px-4"}>{i + 1}</button>)}
+      <button disabled={page >= pages} onClick={() => setPage(page + 1)} className="btn-outline !px-3"><ChevronRight className="h-4 w-4" /></button>
+    </div>}
   </div>;
 }
 export default function DoctorsPage() { return <Suspense fallback={<div className="mx-auto max-w-7xl px-4 py-10"><div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{Array.from({ length: 8 }).map((_, i) => <CardSkeleton key={i} />)}</div></div>}><DoctorsInner /></Suspense>; }
