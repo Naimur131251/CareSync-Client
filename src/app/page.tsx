@@ -11,6 +11,18 @@ import { apiGet, apiPost } from "@/src/lib/api";
 import { useAuth } from "@/src/lib/auth";
 import { useLang } from "@/src/lib/i18n";
 import type { Department, Doctor, Testimonial } from "@/src/lib/types";
+const DEPT_STYLE: Record<string, { chip: string; card: string; pill: string; glow: string; arrow: string }> = {
+  Cardiology: { chip: "from-rose-500 to-red-600 shadow-rose-600/30", card: "from-rose-50 via-white to-white hover:border-rose-300 dark:from-rose-950/50 dark:via-slate-900 dark:to-slate-900 dark:hover:border-rose-500/50", pill: "bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300", glow: "bg-rose-400/25", arrow: "bg-rose-500 group-hover:bg-rose-600" },
+  Neurology: { chip: "from-violet-500 to-purple-700 shadow-violet-600/30", card: "from-violet-50 via-white to-white hover:border-violet-300 dark:from-violet-950/50 dark:via-slate-900 dark:to-slate-900 dark:hover:border-violet-500/50", pill: "bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300", glow: "bg-violet-400/25", arrow: "bg-violet-500 group-hover:bg-violet-600" },
+  Pediatrics: { chip: "from-amber-400 to-orange-500 shadow-orange-500/30", card: "from-amber-50 via-white to-white hover:border-amber-300 dark:from-amber-950/50 dark:via-slate-900 dark:to-slate-900 dark:hover:border-amber-500/50", pill: "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300", glow: "bg-amber-400/25", arrow: "bg-amber-500 group-hover:bg-amber-600" },
+  Dermatology: { chip: "from-pink-500 to-rose-500 shadow-pink-600/30", card: "from-pink-50 via-white to-white hover:border-pink-300 dark:from-pink-950/50 dark:via-slate-900 dark:to-slate-900 dark:hover:border-pink-500/50", pill: "bg-pink-100 text-pink-700 dark:bg-pink-500/15 dark:text-pink-300", glow: "bg-pink-400/25", arrow: "bg-pink-500 group-hover:bg-pink-600" },
+  Orthopedics: { chip: "from-sky-500 to-blue-600 shadow-sky-600/30", card: "from-sky-50 via-white to-white hover:border-sky-300 dark:from-sky-950/50 dark:via-slate-900 dark:to-slate-900 dark:hover:border-sky-500/50", pill: "bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300", glow: "bg-sky-400/25", arrow: "bg-sky-500 group-hover:bg-sky-600" },
+  "General Medicine": { chip: "from-teal-500 to-emerald-600 shadow-teal-600/30", card: "from-teal-50 via-white to-white hover:border-teal-300 dark:from-teal-950/50 dark:via-slate-900 dark:to-slate-900 dark:hover:border-teal-500/50", pill: "bg-teal-100 text-teal-700 dark:bg-teal-500/15 dark:text-teal-300", glow: "bg-teal-400/25", arrow: "bg-teal-500 group-hover:bg-teal-600" },
+  Ophthalmology: { chip: "from-cyan-500 to-sky-600 shadow-cyan-600/30", card: "from-cyan-50 via-white to-white hover:border-cyan-300 dark:from-cyan-950/50 dark:via-slate-900 dark:to-slate-900 dark:hover:border-cyan-500/50", pill: "bg-cyan-100 text-cyan-700 dark:bg-cyan-500/15 dark:text-cyan-300", glow: "bg-cyan-400/25", arrow: "bg-cyan-500 group-hover:bg-cyan-600" },
+  Dentistry: { chip: "from-indigo-500 to-blue-700 shadow-indigo-600/30", card: "from-indigo-50 via-white to-white hover:border-indigo-300 dark:from-indigo-950/50 dark:via-slate-900 dark:to-slate-900 dark:hover:border-indigo-500/50", pill: "bg-indigo-100 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300", glow: "bg-indigo-400/25", arrow: "bg-indigo-500 group-hover:bg-indigo-600" },
+  Gastroenterology: { chip: "from-emerald-500 to-green-600 shadow-emerald-600/30", card: "from-emerald-50 via-white to-white hover:border-emerald-300 dark:from-emerald-950/50 dark:via-slate-900 dark:to-slate-900 dark:hover:border-emerald-500/50", pill: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300", glow: "bg-emerald-400/25", arrow: "bg-emerald-500 group-hover:bg-emerald-600" },
+  Gynecology: { chip: "from-fuchsia-500 to-purple-600 shadow-fuchsia-600/30", card: "from-fuchsia-50 via-white to-white hover:border-fuchsia-300 dark:from-fuchsia-950/50 dark:via-slate-900 dark:to-slate-900 dark:hover:border-fuchsia-500/50", pill: "bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-500/15 dark:text-fuchsia-300", glow: "bg-fuchsia-400/25", arrow: "bg-fuchsia-500 group-hover:bg-fuchsia-600" },
+};
 const CITIES = ["Dhaka", "Chattogram", "Khulna", "Rajshahi", "Sylhet", "Barishal", "Rangpur", "Cumilla", "Narayanganj", "Gazipur"];
 export default function HomePage() {
   const router = useRouter(); const { user } = useAuth(); const { t } = useLang();
@@ -93,14 +105,19 @@ export default function HomePage() {
     {/* Departments */}
     <section className="bg-white py-16 dark:bg-slate-900/50"><div className="mx-auto max-w-7xl px-4 sm:px-6">
       <SectionHeading eyebrow={t("home.deptEyebrow")} title={t("home.deptTitle")} sub={t("home.deptSub")} />
-      {loading ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{[1,2,3,4,5,6,7,8].map(i => <Skeleton key={i} className="h-36" />)}</div>
-      : <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{depts.map(d =>
-        <Link key={d.id} href={`/doctors?department=${encodeURIComponent(d.name)}`} className="card group p-6 transition hover:-translate-y-1 hover:border-teal-300 hover:shadow-lg">
-          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-linear-to-br from-teal-500 to-emerald-600 text-white shadow-md shadow-teal-600/20"><DeptIcon name={d.icon || d.name} /></span>
-          <h3 className="mt-4 font-bold text-slate-900 group-hover:text-teal-600 dark:text-white">{d.name}</h3>
-          {d.description && <p className="mt-1 line-clamp-2 text-sm text-slate-500 dark:text-slate-400">{d.description}</p>}
-          <p className="mt-3 text-sm font-semibold text-teal-600 dark:text-teal-400">{d.doctorCount ?? 0} {t("common.specialists")} →</p>
-        </Link>)}</div>}
+      {loading ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">{[1,2,3,4,5,6,7,8,9,10].map(i => <Skeleton key={i} className="h-56 rounded-3xl" />)}</div>
+      : <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">{depts.map(d => { const st = DEPT_STYLE[d.name] || DEPT_STYLE["General Medicine"]; return (
+        <Link key={d.id} href={`/doctors?department=${encodeURIComponent(d.name)}`} className={`group relative flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-linear-to-b p-5 shadow-sm transition duration-300 hover:-translate-y-1.5 hover:shadow-xl dark:border-slate-800 ${st.card}`}>
+          <span className={`absolute -right-8 -top-8 h-28 w-28 rounded-full blur-2xl transition duration-300 group-hover:scale-150 ${st.glow}`} />
+          <span className="absolute -bottom-4 -right-3 rotate-12 text-slate-900/5 transition duration-300 group-hover:rotate-6 group-hover:scale-110 dark:text-white/5"><DeptIcon name={d.icon || d.name} className="h-24 w-24" /></span>
+          <span className={`relative flex h-16 w-16 items-center justify-center rounded-2xl bg-linear-to-br text-white shadow-lg transition duration-300 group-hover:-rotate-6 group-hover:scale-110 ${st.chip}`}><DeptIcon name={d.icon || d.name} className="h-8 w-8" /></span>
+          <h3 className="relative mt-4 text-lg font-extrabold leading-snug text-slate-900 dark:text-white">{d.name}</h3>
+          {d.description && <p className="relative mt-1.5 line-clamp-3 text-sm leading-relaxed text-slate-500 dark:text-slate-400">{d.description}</p>}
+          <span className="relative mt-auto flex items-center justify-between pt-5">
+            <span className={`rounded-full px-3 py-1 text-xs font-bold ${st.pill}`}>{d.doctorCount ?? 0} {t("common.specialists")}</span>
+            <span className={`flex h-9 w-9 items-center justify-center rounded-full text-white shadow-md transition duration-300 group-hover:translate-x-1 ${st.arrow}`}><ArrowRight className="h-4.5 w-4.5" /></span>
+          </span>
+        </Link>); })}</div>}
     </div></section>
 
     {/* How it works */}
