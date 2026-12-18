@@ -164,7 +164,43 @@ export default function OperatorDashboard() {
         : <EmptyState title="No slots published yet" sub="Create your first slot above — patients will be able to book it immediately." />}
       </div>
     </section>
-    </>}
+
+    <section className="mt-10">
+      <h2 className="text-xl font-bold text-slate-900 dark:text-white">Patients Queue</h2>
+      <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Advance each visit, mark attendance, and save the prescription so the patient sees it in their dashboard.</p>
+      <div className="mt-4 space-y-4">
+        {loading ? [1,2].map(i => <Skeleton key={i} className="h-44 w-full" />)
+        : queue.length ? queue.map(a => {
+          const st = (a.status || "").toLowerCase(); const next = NEXT[st]; const draft = draftFor(a);
+          const present = a.attendance === true || String(a.attendance).toLowerCase() === "present" || String(a.attendance).toLowerCase() === "true";
+          return <article key={a.id} className="card p-5 sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white">{a.patientName || "Patient"}</h3>
+                <p className="text-sm text-slate-500 dark:text-slate-400">{a.patientEmail}{a.patientPhone ? ` · ${a.patientPhone}` : ""}</p>
+                <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">{formatDate(a.date)} · {formatTime(a.startTime)} – {formatTime(a.endTime)} · <span className="capitalize">{a.mode}</span> · {formatBDT(a.fee)}</p>
+                {a.symptoms && <p className="mt-1.5 max-w-2xl text-sm text-slate-600 dark:text-slate-300"><span className="font-semibold">Symptoms:</span> {a.symptoms}</p>}
+              </div>
+              <div className="flex flex-col items-end gap-1.5"><StatusBadge status={a.status} />{a.paymentStatus && <StatusBadge status={a.paymentStatus} />}</div>
+            </div>
+            <div className="mt-4 flex flex-wrap items-center gap-2.5">
+              <button onClick={() => updateAppt(a, { attendance: !present }, present ? "Marked as absent." : "Marked as present.")} disabled={busy}
+                className={present ? "btn-primary !px-4 !py-2" : "btn-outline !px-4 !py-2"}>{present ? "✓ Present" : "Mark Present"}</button>
+              {next && <button onClick={() => updateAppt(a, { status: next }, `Appointment moved to ${next}.`)} disabled={busy} className="btn-outline !px-4 !py-2">Advance to {next} →</button>}
+              {st === "completed" && <span className="text-sm font-semibold text-teal-600 dark:text-teal-400">Consultation completed</span>}
+              {st === "cancelled" && <span className="text-sm font-semibold text-rose-500">Cancelled by patient</span>}
+            </div>
+            <div className="mt-4 grid gap-3 md:grid-cols-2">
+              <div><label className="label">Prescription</label>
+                <textarea value={draft.prescription} onChange={e => setDraft(a, "prescription", e.target.value)} rows={3} placeholder="e.g. Tab. Napa 500mg — 1+1+1 after meals for 5 days…" className="input resize-none" /></div>
+              <div><label className="label">Clinical notes</label>
+                <textarea value={draft.notes} onChange={e => setDraft(a, "notes", e.target.value)} rows={3} placeholder="Diagnosis, advice, follow-up plan…" className="input resize-none" /></div>
+            </div>
+            <button onClick={() => updateAppt(a, { prescription: draft.prescription, notes: draft.notes }, "Prescription and notes saved to the patient's dashboard.")} disabled={busy} className="btn-primary mt-4 !px-5 !py-2.5"><Save className="h-4 w-4" /> Save Prescription & Notes</button>
+          </article>;
+        }) : <EmptyState title="Your queue is empty" sub="Booked patients will appear here with their symptoms, ready for consultation." />}
+      </div>
+    </section></>}
     <ConfirmDialog open={!!deleteTarget} danger busy={busy} title="Delete this slot?"
       message={deleteTarget ? `The slot on ${formatDate(deleteTarget.date)} at ${formatTime(deleteTarget.startTime)} will be removed and patients will no longer see it.` : ""}
       confirmLabel="Yes, delete it" onCancel={() => setDeleteTarget(null)} onConfirm={doDelete} />
