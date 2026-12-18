@@ -117,7 +117,65 @@ export default function AdminDashboard() {
         </tr>)}</tbody></table></div>
       : <EmptyState title="No users yet" sub="Registered patients, doctors and admins will be listed here." />
     )
-    : null}
+    : tab === "transactions" ? (
+      payments.length ? <div className="card overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm">
+        <thead><tr className="border-b border-slate-100 text-xs uppercase tracking-wide text-slate-400 dark:border-slate-800"><th className="px-5 py-3.5 font-semibold">Transaction</th><th className="px-5 py-3.5 font-semibold">Doctor</th><th className="px-5 py-3.5 font-semibold">Amount</th><th className="px-5 py-3.5 font-semibold">Method</th><th className="px-5 py-3.5 font-semibold">Date</th><th className="px-5 py-3.5 font-semibold">Status</th></tr></thead>
+        <tbody>{payments.map(p => <tr key={p.id} className="border-b border-slate-50 last:border-0 dark:border-slate-800/60">
+          <td className="break-all px-5 py-3.5 font-mono text-xs">{p.transactionId || p.id}</td>
+          <td className="px-5 py-3.5 font-medium">{p.doctorName || "—"}</td>
+          <td className="px-5 py-3.5 font-bold">{formatBDT(p.amount)}</td>
+          <td className="px-5 py-3.5 capitalize">{p.method || "SSLCommerz"}</td>
+          <td className="px-5 py-3.5">{formatDate(p.createdAt)}</td>
+          <td className="px-5 py-3.5"><StatusBadge status={p.status} /></td></tr>)}</tbody></table></div>
+      : <EmptyState title="No transactions yet" sub="Every SSLCommerz payment will be auditable here." />
+    )
+    : tab === "appointments" ? (
+      appointments.length ? <div className="card overflow-x-auto"><table className="w-full min-w-[820px] text-left text-sm">
+        <thead><tr className="border-b border-slate-100 text-xs uppercase tracking-wide text-slate-400 dark:border-slate-800"><th className="px-5 py-3.5 font-semibold">Patient</th><th className="px-5 py-3.5 font-semibold">Doctor</th><th className="px-5 py-3.5 font-semibold">When</th><th className="px-5 py-3.5 font-semibold">Fee</th><th className="px-5 py-3.5 font-semibold">Status</th><th className="px-5 py-3.5 font-semibold">Payment</th></tr></thead>
+        <tbody>{appointments.map(a => <tr key={a.id} className="border-b border-slate-50 last:border-0 dark:border-slate-800/60">
+          <td className="px-5 py-3.5"><span className="block font-semibold text-slate-900 dark:text-white">{a.patientName || "—"}</span><span className="text-xs text-slate-400">{a.patientEmail}</span></td>
+          <td className="px-5 py-3.5">{a.doctorName || "—"}<span className="block text-xs text-slate-400">{a.department}</span></td>
+          <td className="px-5 py-3.5">{formatDate(a.date)}<span className="block text-xs text-slate-400">{formatTime(a.startTime)} · {a.mode}</span></td>
+          <td className="px-5 py-3.5 font-bold">{formatBDT(a.fee)}</td>
+          <td className="px-5 py-3.5"><StatusBadge status={a.status} /></td>
+          <td className="px-5 py-3.5"><StatusBadge status={a.paymentStatus} /></td></tr>)}</tbody></table></div>
+      : <EmptyState title="No appointments yet" sub="All platform bookings will be listed here." />
+    )
+    : tab === "departments" ? <>
+      <form onSubmit={addDept} className="card p-6">
+        <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-white"><Plus className="h-5 w-5 text-teal-600" /> Add a department</h2>
+        <div className="mt-4 grid gap-4 md:grid-cols-3">
+          <div><label className="label" htmlFor="dname">Name</label><input id="dname" value={deptForm.name} onChange={e => setDeptForm({ ...deptForm, name: e.target.value })} placeholder="e.g. Rheumatology" className="input" /></div>
+          <div><label className="label" htmlFor="dicon">Icon</label>
+            <select id="dicon" value={deptForm.icon} onChange={e => setDeptForm({ ...deptForm, icon: e.target.value })} className="input">
+              {["Stethoscope", "HeartPulse", "Brain", "Baby", "Bone", "Eye", "Ear", "Activity", "Pill", "Syringe", "Microscope", "Heart", "ShieldPlus", "Sparkles"].map(i => <option key={i}>{i}</option>)}
+            </select></div>
+          <div><label className="label" htmlFor="ddesc">Description</label><input id="ddesc" value={deptForm.description} onChange={e => setDeptForm({ ...deptForm, description: e.target.value })} placeholder="What this department treats" className="input" /></div>
+        </div>
+        <button disabled={busy} className="btn-primary mt-5">Add Department</button>
+      </form>
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {depts.map(d => <article key={d.id} className="card flex items-start gap-4 p-5">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white"><DeptIcon name={d.icon || d.name} className="h-6 w-6" /></span>
+          <div className="min-w-0 flex-1"><h3 className="font-bold text-slate-900 dark:text-white">{d.name}</h3>
+            <p className="mt-0.5 line-clamp-2 text-sm text-slate-500 dark:text-slate-400">{d.description || "—"}</p>
+            <p className="mt-1 text-xs font-semibold text-teal-600 dark:text-teal-400">{d.doctorCount ?? 0} specialists</p></div>
+          <button onClick={() => setDeleteDept(d)} aria-label={`Delete ${d.name}`} className="rounded-lg p-2 text-rose-500 transition hover:bg-rose-50 dark:hover:bg-rose-900/20"><Trash2 className="h-5 w-5" /></button>
+        </article>)}
+      </div>
+      {!depts.length && <div className="mt-6"><EmptyState title="No departments yet" sub="Add the first department above." /></div>}
+    </>
+    : (
+      tickets.length ? <div className="space-y-4">{tickets.map(t =>
+        <article key={t.id} className="card p-5 sm:p-6">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div><h3 className="font-bold text-slate-900 dark:text-white">{t.subject || "Support message"}</h3>
+            <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{t.name} · {t.email} · {formatDate(t.createdAt)}</p></div>
+            <StatusBadge status={t.status || "Open"} /></div>
+          <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-slate-600 dark:text-slate-300">{t.message}</p>
+        </article>)}</div>
+      : <EmptyState title="No support tickets" sub="Messages from the contact page will arrive here." />
+    )}
     </div></>}
     <ConfirmDialog open={!!deleteDept} danger busy={busy} title="Delete this department?"
       message={deleteDept ? `"${deleteDept.name}" will be removed from the departments list. Doctors already in it keep their profiles.` : ""}
