@@ -1,6 +1,6 @@
-# CareSync — Client
+# ShebaSlot — Client
 
-**CareSync** is a healthcare appointment platform for Bangladesh: patients find BMDC-verified specialists, book real open slots, pay securely through Stripe Checkout (test mode; SSLCommerz bKash/Nagad/cards integration is kept ready to enable by env) and receive prescriptions and PDF invoices in their dashboard. Doctors publish slots, run a patient queue and track analytics; admins verify doctors and audit the whole platform. An AI Health Assistant guides patients to the right department.
+**ShebaSlot** is a healthcare appointment platform for Bangladesh: patients find BMDC-verified specialists, book real open slots, pay securely through Stripe Checkout (test mode; SSLCommerz bKash/Nagad/cards integration is kept ready to enable by env) and receive prescriptions and PDF invoices in their dashboard. Doctors publish slots, run a patient queue and track analytics; admins verify doctors and audit the whole platform. An AI Health Assistant guides patients to the right department.
 
 - **Live client (Vercel):** https://caresync-client-eosin.vercel.app
 - **Live server (Render):** https://caresync-server-mlr2.onrender.com
@@ -9,9 +9,9 @@
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Admin | `admin@caresync.com` | `Admin@123` |
-| Doctor / Operator | `doctor@caresync.com` | `Doctor@123` |
-| Patient | `patient@caresync.com` | `Patient@123` |
+| Admin | `admin@shebaslot.com` | `Admin@123` |
+| Doctor / Operator | `doctor@shebaslot.com` | `Doctor@123` |
+| Patient | `patient@shebaslot.com` | `Patient@123` |
 
 The login page shows click-to-fill demo accounts unless `NEXT_PUBLIC_SHOW_DEMO_LOGINS=false`.
 
@@ -29,7 +29,7 @@ Production: `npm run build && npm start` (port 3000). The client builds and runs
 
 | Variable | Required | Description |
 | --- | --- | --- |
-| `NEXT_PUBLIC_API_URL` | No | CareSync server base URL. Defaults to `http://localhost:5000`. Set to the Render server URL in production. |
+| `NEXT_PUBLIC_API_URL` | No | ShebaSlot server base URL. Defaults to `http://localhost:5000`. Set to the Render server URL in production. |
 | `NEXT_PUBLIC_IMGBB_API_KEY` | No | ImgBB API key enabling avatar photo upload on `/profile`. Without it, users paste an image URL. |
 | `NEXT_PUBLIC_SHOW_DEMO_LOGINS` | No | Set to `false` to hide the demo-credentials hint box on the login page. |
 
@@ -43,7 +43,10 @@ Production: `npm run build && npm start` (port 3000). The client builds and runs
 - **Admin dashboard:** platform overview (revenue, users, doctors, pending approvals, top specialties, monthly chart), doctor verification (approve/reject/suspend/reactivate/verified badge with BMDC details), user role management, transaction audit, appointment audit, department management, support tickets.
 - **AI Health Assistant:** symptom chat with suggested department badge and bookable doctor cards, typing indicator, prompt chips and a permanent safety disclaimer.
 - **Auth: BetterAuth** — email/password with role-based dashboards, Google sign-in via the BetterAuth client (activates with server env keys), JWT-plugin bearer tokens, persistent sessions, profile editing with optional ImgBB avatar upload.
-- **UX:** dark/light theme (persisted, no flash), Sonner toasts and in-app confirm dialogs (no browser dialogs), loading skeletons, empty and error states with retry, fully responsive mobile + desktop.
+- **UX:** dark/light theme (persisted, no flash), **Bangla/English language toggle** (persisted, navbar), Sonner toasts and in-app confirm dialogs (no browser dialogs), loading skeletons, empty and error states with retry, fully responsive mobile + desktop.
+- **Notifications & reminders:** navbar bell with unread count — booking reserved/confirmed, status changes, prescription-ready, cancellation and 24-hour appointment reminders for patients and doctors, mark read / mark all read.
+- **Reviews:** patients rate (1–5 stars + comment) a doctor after a completed appointment (one review per appointment); doctor profiles show the live average rating and all reviews.
+- **Prescription PDF:** patients and doctors download the prescription as a branded PDF (patient, doctor + BMDC, date, symptoms, medicines, notes, disclaimer) from the dashboard.
 
 ## Challenges & how they were solved
 
@@ -58,4 +61,4 @@ Production: `npm run build && npm start` (port 3000). The client builds and runs
 - **Tailwind CSS v4** (class-based dark mode) — teal/emerald + deep navy healthcare design
 - **Framer Motion** hero animation, **Lucide** icons, **Sonner** toasts
 - **jsPDF** client-side invoice generation
-- Talks to the CareSync Express/MongoDB server over the documented REST API (`NEXT_PUBLIC_API_URL`)
+- Talks to the ShebaSlot Express/MongoDB server over the documented REST API (`NEXT_PUBLIC_API_URL`)

@@ -4,8 +4,10 @@ import { useCallback, useEffect, useState } from "react";
 import { Building2, MapPin, Phone, Star } from "lucide-react";
 import { CardSkeleton, DeptIcon, EmptyState, ErrorState, SectionHeading, Skeleton } from "@/src/components/ui";
 import { apiGet } from "@/src/lib/api";
+import { useLang } from "@/src/lib/i18n";
 import type { Clinic, Department } from "@/src/lib/types";
 export default function ClinicsPage() {
+  const { t } = useLang();
   const [depts, setDepts] = useState<Department[]>([]); const [clinics, setClinics] = useState<Clinic[]>([]);
   const [loading, setLoading] = useState(true); const [error, setError] = useState("");
   const load = useCallback(async () => {
@@ -15,23 +17,23 @@ export default function ClinicsPage() {
   }, []);
   useEffect(() => { load(); }, [load]);
   return <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-    <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">Clinics & Departments</h1>
-    <p className="mt-2 max-w-2xl text-slate-600 dark:text-slate-400">Our partner hospitals and diagnostic centres across Bangladesh, and every specialty you can book on CareSync.</p>
+    <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">{t("nav.clinics")}</h1>
+    <p className="mt-2 max-w-2xl text-slate-600 dark:text-slate-400">{t("clinics.sub")}</p>
     {error ? <div className="mt-10"><ErrorState message={error} onRetry={load} /></div> : <>
     <section className="mt-12">
-      <SectionHeading eyebrow="Departments" title="Every specialty, one platform" />
+      <SectionHeading eyebrow={t("clinics.deptEyebrow")} title={t("clinics.deptTitle")} />
       {loading ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-40" />)}</div>
       : depts.length ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{depts.map(d =>
         <Link key={d.id} href={`/doctors?department=${encodeURIComponent(d.name)}`} className="card group flex h-full flex-col p-6 transition hover:-translate-y-1 hover:border-teal-300 hover:shadow-lg">
           <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-linear-to-br from-teal-500 to-emerald-600 text-white shadow-md shadow-teal-600/20"><DeptIcon name={d.icon || d.name} /></span>
           <h3 className="mt-4 font-bold text-slate-900 group-hover:text-teal-600 dark:text-white">{d.name}</h3>
           {d.description && <p className="mt-1 line-clamp-3 text-sm text-slate-500 dark:text-slate-400">{d.description}</p>}
-          <p className="mt-auto pt-4 text-sm font-semibold text-teal-600 dark:text-teal-400">{d.doctorCount ?? 0} specialists →</p>
+          <p className="mt-auto pt-4 text-sm font-semibold text-teal-600 dark:text-teal-400">{d.doctorCount ?? 0} {t("common.specialists")} →</p>
         </Link>)}</div>
-      : <EmptyState title="No departments listed yet" sub="Departments will appear here once the admin publishes them." />}
+      : <EmptyState title={t("clinics.noDeptTitle")} sub={t("clinics.noDeptSub")} />}
     </section>
     <section className="mt-16">
-      <SectionHeading eyebrow="Partner Centres" title="Clinics & hospitals on CareSync" sub="Verified partner facilities where our specialists hold their chambers." />
+      <SectionHeading eyebrow={t("clinics.partnerEyebrow")} title={t("clinics.partnerTitle")} sub={t("clinics.partnerSub")} />
       {loading ? <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <CardSkeleton key={i} />)}</div>
       : clinics.length ? <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{clinics.map(c =>
         <article key={c.id} className="card flex h-full flex-col overflow-hidden transition hover:-translate-y-1 hover:shadow-lg">
@@ -46,10 +48,10 @@ export default function ClinicsPage() {
               {c.phone && <p className="flex items-center gap-1.5"><Phone className="h-4 w-4 shrink-0 text-teal-500" />{c.phone}</p>}
             </div>
             {!!c.departments?.length && <div className="mt-3 flex flex-wrap gap-1.5">{c.departments.map(d => <span key={d} className="rounded-full bg-teal-50 px-2.5 py-1 text-xs font-medium text-teal-700 dark:bg-teal-900/30 dark:text-teal-300">{d}</span>)}</div>}
-            <Link href={`/doctors?location=${encodeURIComponent(c.city || "")}`} className="mt-auto pt-5 text-sm font-semibold text-teal-600 hover:underline dark:text-teal-400">Find doctors in {c.city || "this city"} →</Link>
+            <Link href={`/doctors?location=${encodeURIComponent(c.city || "")}`} className="mt-auto pt-5 text-sm font-semibold text-teal-600 hover:underline dark:text-teal-400">{t("clinics.findDoctorsIn").replace("{city}", c.city || t("clinics.thisCity"))}</Link>
           </div>
         </article>)}</div>
-      : <EmptyState title="No partner clinics listed yet" sub="Partner centres will appear here as they join CareSync." />}
+      : <EmptyState title={t("clinics.noClinicsTitle")} sub={t("clinics.noClinicsSub")} />}
     </section></>}
   </div>;
 }

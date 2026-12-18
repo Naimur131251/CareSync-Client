@@ -1,27 +1,93 @@
 "use client";
 import Link from "next/link";
-import { BadgeCheck, Heart, MapPin, Star, Building2 } from "lucide-react";
+import { BadgeCheck, Building2, Clock, GraduationCap, Heart, MapPin, Star } from "lucide-react";
 import type { Doctor } from "@/src/lib/types";
 import { formatBDT } from "@/src/lib/format";
+import { useLang } from "@/src/lib/i18n";
+import { DeptIcon } from "@/src/components/ui";
+import DoctorAvatar, { deptGradient } from "@/src/components/DoctorAvatar";
+
 export default function DoctorCard({ doctor, saved, onToggleSave }: { doctor: Doctor; saved?: boolean; onToggleSave?: (d: Doctor) => void }) {
-  return <article className="card group flex h-full flex-col overflow-hidden transition hover:-translate-y-1 hover:shadow-lg">
-    <div className="relative h-52 overflow-hidden bg-linear-to-br from-teal-100 to-emerald-50 dark:from-slate-800 dark:to-slate-900">
-      {doctor.image ? <img src={doctor.image} alt={doctor.name} className="h-full w-full object-cover object-top transition duration-300 group-hover:scale-105" /> : <div className="flex h-full items-center justify-center text-5xl font-extrabold text-teal-600">{doctor.name?.[0] || "D"}</div>}
-      {onToggleSave && <button onClick={() => onToggleSave(doctor)} aria-label="Save specialist" className="absolute right-3 top-3 rounded-full bg-white/90 p-2 shadow transition hover:scale-110 dark:bg-slate-900/90"><Heart className={`h-5 w-5 ${saved ? "fill-rose-500 text-rose-500" : "text-slate-500"}`} /></button>}
-      {doctor.verified && <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-teal-600 px-2.5 py-1 text-xs font-semibold text-white"><BadgeCheck className="h-3.5 w-3.5" /> Verified</span>}
-    </div>
-    <div className="flex flex-1 flex-col p-5">
-      <div className="flex items-start justify-between gap-2"><h3 className="font-bold leading-snug text-slate-900 dark:text-white">{doctor.name}</h3>
-      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-600 dark:bg-amber-900/30"><Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />{Number(doctor.rating || 0).toFixed(1)}<span className="font-normal text-slate-400">({doctor.reviewsCount || 0})</span></span></div>
-      <p className="mt-1 text-sm font-medium text-teal-600 dark:text-teal-400">{doctor.specialty || doctor.department}</p>
-      {doctor.qualifications && <p className="mt-1 line-clamp-1 text-xs text-slate-500 dark:text-slate-400">{doctor.qualifications}</p>}
-      <div className="mt-3 space-y-1.5 text-sm text-slate-600 dark:text-slate-400">
-        {(doctor.clinic) && <p className="flex items-center gap-1.5"><Building2 className="h-4 w-4 text-teal-500" /><span className="line-clamp-1">{doctor.clinic}</span></p>}
-        {(doctor.city || doctor.location) && <p className="flex items-center gap-1.5"><MapPin className="h-4 w-4 text-teal-500" />{doctor.location || doctor.city}</p>}
+  const { t } = useLang();
+  const rating = Number(doctor.avgRating ?? doctor.rating ?? 0);
+  const reviews = doctor.reviewCount ?? doctor.reviewsCount ?? 0;
+  return (
+    <article className="card group flex h-full flex-col overflow-hidden rounded-3xl transition duration-300 hover:-translate-y-1.5 hover:border-teal-300 hover:shadow-xl hover:shadow-teal-600/10 dark:hover:border-teal-700">
+      {/* Banner + avatar */}
+      <div className={`relative bg-linear-to-br ${deptGradient(doctor.department, doctor.name)} px-5 pb-14 pt-5`}>
+        <span aria-hidden className="absolute -right-8 -top-10 h-36 w-36 rounded-full bg-white/15" />
+        <span aria-hidden className="absolute -left-10 bottom-0 h-28 w-28 rounded-full bg-black/10" />
+        <span aria-hidden className="absolute right-16 top-14 h-3 w-3 rounded-full bg-white/40" />
+        <span aria-hidden className="absolute bottom-8 left-24 h-2 w-2 rounded-full bg-white/50" />
+        <DeptIcon name={doctor.department} className="absolute bottom-4 right-5 h-14 w-14 text-white/25" />
+        <div className="relative flex items-start justify-between">
+          {doctor.verified
+            ? <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-bold text-teal-700 shadow"><BadgeCheck className="h-3.5 w-3.5" /> {t("common.verified")}</span>
+            : <span />}
+          {onToggleSave && (
+            <button onClick={() => onToggleSave(doctor)} aria-label={t("card.saveAria")} className="rounded-full bg-white/95 p-2 shadow transition hover:scale-110 dark:bg-slate-900/90">
+              <Heart className={`h-5 w-5 ${saved ? "fill-rose-500 text-rose-500" : "text-slate-500"}`} />
+            </button>
+          )}
+        </div>
+        <div className="relative mt-2 flex justify-center">
+          <DoctorAvatar name={doctor.name} department={doctor.department} image={doctor.image}
+            className="h-24 w-24 text-3xl ring-4 ring-white/90 shadow-lg transition duration-300 group-hover:scale-105 dark:ring-slate-900/80" />
+        </div>
       </div>
-      <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-4 dark:border-slate-800" style={{ marginTop: "auto", paddingTop: "1rem" }}>
-        <div><p className="text-xs text-slate-400">Consultation fee</p><p className="text-lg font-extrabold text-slate-900 dark:text-white">{formatBDT(doctor.fee)}</p></div>
-        <Link href={`/doctors/${doctor.id}`} className="btn-primary px-4!">Book Now</Link>
+
+      {/* Body */}
+      <div className="flex flex-1 flex-col px-5 pb-5">
+        <div className="-mt-8 flex justify-center">
+          <span className="relative inline-flex items-center gap-1 rounded-full bg-slate-900 px-3 py-1 text-xs font-bold text-white shadow dark:bg-white dark:text-slate-900">
+            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+            {rating.toFixed(1)}
+            <span className="font-medium opacity-70">({reviews} {t("common.reviews")})</span>
+          </span>
+        </div>
+        <h3 className="mt-3 text-center text-lg font-extrabold leading-snug text-slate-900 dark:text-white">{doctor.name}</h3>
+        <p className="mt-1.5 text-center">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1 text-xs font-bold text-teal-700 dark:bg-teal-900/30 dark:text-teal-300">
+            <DeptIcon name={doctor.department} className="h-3.5 w-3.5" />
+            {doctor.specialty || doctor.department}
+          </span>
+        </p>
+        {doctor.qualifications && (
+          <p className="mt-2.5 flex items-center justify-center gap-1.5 text-center text-xs font-medium text-slate-500 dark:text-slate-400">
+            <GraduationCap className="h-4 w-4 shrink-0 text-teal-500" />
+            <span className="line-clamp-1">{doctor.qualifications}</span>
+          </p>
+        )}
+
+        <div className="mb-4 mt-4 space-y-2 rounded-2xl bg-slate-50 p-3.5 text-sm text-slate-600 dark:bg-slate-800/60 dark:text-slate-300">
+          {doctor.clinic && (
+            <p className="flex items-center gap-2">
+              <Building2 className="h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400" />
+              <span className="line-clamp-1 font-medium">{doctor.clinic}</span>
+            </p>
+          )}
+          {(doctor.location || doctor.city) && (
+            <p className="flex items-center gap-2">
+              <MapPin className="h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400" />
+              <span className="line-clamp-1">{doctor.location || doctor.city}</span>
+            </p>
+          )}
+          {doctor.experience && (
+            <p className="flex items-center gap-2">
+              <Clock className="h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400" />
+              <span>{doctor.experience} {t("card.experience")}</span>
+            </p>
+          )}
+        </div>
+
+        <div className="mt-auto flex items-end justify-between gap-3 border-t border-slate-100 pt-4 dark:border-slate-800" style={{ marginTop: "auto", paddingTop: "1rem" }}>
+          <div>
+            <p className="text-xs font-medium text-slate-400">{t("common.fee")}</p>
+            <p className="text-xl font-extrabold leading-tight text-slate-900 dark:text-white">{formatBDT(doctor.fee)}</p>
+          </div>
+          <Link href={`/doctors/${doctor.id}`} className="btn-primary mb-0.5 shrink-0 px-5! py-3!">{t("card.bookNow")}</Link>
+        </div>
       </div>
-    </div></article>;
+    </article>
+  );
 }
