@@ -1,0 +1,140 @@
+"use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import { CalendarCheck, CalendarClock, CreditCard, Download, FileText, Heart, Wallet } from "lucide-react";
+import { toast } from "sonner";
+import DashboardShell, { StatCard } from "@/components/DashboardShell";
+import DoctorCard from "@/components/DoctorCard";
+import { ConfirmDialog, EmptyState, ErrorState, Skeleton, StatusBadge } from "@/components/ui";
+import { apiGet, apiPost, apiPut } from "@/lib/api";
+import { formatBDT, formatDate, formatTime } from "@/lib/format";
+import type { Appointment, Doctor, Payment } from "@/lib/types";
+type Tab = "appointments" | "payments" | "saved";
+export default function PatientDashboard() {
+  const router = useRouter();
+  const [tab, setTab] = useState<Tab>("appointments");
+  const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const [payments, setPayments] = useState<Payment[]>([]);
+  const [saved, setSaved] = useState<Doctor[]>([]); const [savedIds, setSavedIds] = useState<string[]>([]);
+  const [loading, setLoading] = useState(true); const [error, setError] = useState("");
+  const [cancelTarget, setCancelTarget] = useState<Appointment | null>(null); const [busy, setBusy] = useState(false);
+  const load = useCallback(async () => {
+    setLoading(true); setError("");
+    try {
+      const [a, p, w] = await Promise.all([apiGet("/api/appointments/my"), apiGet("/api/payments/my"), apiGet("/api/wishlist")]);
+      setAppointments(a.appointments || []); setPayments(p.payments || []); setSaved(w.doctors || []); setSavedIds(w.doctorIds || []);
+    } catch (e: any) { setError(e.message); } finally { setLoading(false); }
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  const doCancel = async () => {
+    if (!cancelTarget) return; setBusy(true);
+    try { await apiPut(`/api/appointments/${cancelTarget.id}/cancel`); toast.success("Appointment cancelled. The slot has been released."); setCancelTarget(null); load(); }
+    catch (e: any) { toast.error(e.message); } finally { setBusy(false); }
+  };
+  const retryPay = async (appt: Appointment) => {
+    setBusy(true);
+    try {
+      const d = await apiPost("/api/payments/retry", { appointmentId: appt.id });
+      toast.success("Taking you to secure payment…");
+      if (d.paymentUrl) { if (d.paymentUrl.startsWith("http")) window.location.href = d.paymentUrl; else router.push(d.paymentUrl); }
+    } catch (e: any) { toast.error(e.message); } finally { setBusy(false); }
+  };
+  const toggleSave = async (doc: Doctor) => {
+    try { const d = await apiPost(`/api/wishlist/${doc.id}`); toast.success(d.saved ? `${doc.name} saved.` : `${doc.name} removed from saved specialists.`); load(); }
+    catch (e: any) { toast.error(e.message); }
+  };
+  const downloadInvoice = async (payment: Payment) => {
+    const appt = appointments.find(a => a.id === payment.appointmentId);
+    try {
+      const { jsPDF } = await import("jspdf");
+      const doc = new jsPDF();
+      doc.setFillColor(13, 148, 136); doc.rect(0, 0, 210, 34, "F");
+      doc.setTextColor(255, 255, 255); doc.setFontSize(22); doc.setFont("helvetica", "bold");
+      doc.text("CareSync", 14, 16);
+      doc.setFontSize(10); doc.setFont("helvetica", "normal");
+      doc.text("Verified specialists across Bangladesh  |  support@caresync.com.bd  |  Hotline 16263", 14, 24);
+      doc.setTextColor(30, 41, 59); doc.setFontSize(16); doc.setFont("helvetica", "bold");
+      doc.text("Payment Invoice", 14, 48);
+      doc.setFontSize(11); doc.setFont("helvetica", "normal");
+      let y = 60;
+      const row = (label: string, value: string) => { doc.setFont("helvetica", "bold"); doc.text(label, 14, y); doc.setFont("helvetica", "normal"); doc.text(value || "-", 70, y); y += 9; };
+      row("Transaction ID:", payment.transactionId || payment.id);
+      row("Invoice date:", formatDate(payment.createdAt));
+      row("Patient:", appt?.patientName || "-");
+      row("Doctor:", appt?.doctorName || payment.doctorName || "-");
+      row("Department:", appt?.department || "-");
+      row("BMDC Reg. No.:", appt?.bmdc || "-");
+      row("Clinic:", appt?.clinic || "-");
+      row("Appointment:", appt ? `${formatDate(appt.date)}  ${formatTime(appt.startTime)} - ${formatTime(appt.endTime)}` : "-");
+      row("Mode:", appt?.mode || "-");
+      row("Payment method:", payment.method || "SSLCommerz");
+      y += 4; doc.setDrawColor(203, 213, 225); doc.line(14, y, 196, y); y += 12;
+      doc.setFontSize(12);
+      const amount = Number(payment.amount ?? appt?.fee ?? 0);
+      row("Consultation fee:", `BDT ${amount.toLocaleString()}`);
+      row("Platform charge:", "BDT 0");
+      doc.setFont("helvetica", "bold");
+      row("Total paid:", `BDT ${amount.toLocaleString()}`);
+      y += 6;
+      doc.setFillColor(209, 250, 229); doc.roundedRect(14, y, 182, 16, 3, 3, "F");
+      doc.setTextColor(6, 95, 70); doc.setFontSize(13);
+      doc.text("PAID - Payment confirmed. Thank you for choosing CareSync.", 20, y + 10.5);
+      doc.setTextColor(100, 116, 139); doc.setFontSize(9); doc.setFont("helvetica", "normal");
+      doc.text("This is a computer-generated invoice. For help, contact support@caresync.com.bd or call 16263.", 14, 282);
+      doc.save(`caresync-invoice-${payment.transactionId || payment.id}.pdf`);
+      toast.success("Invoice PDF downloaded.");
+    } catch { toast.error("Could not generate the invoice PDF. Please try again."); }
+  };
+  const upcoming = appointments.filter(a => ["pending", "confirmed", "in-progress"].includes((a.status || "").toLowerCase())).length;
+  const completed = appointments.filter(a => (a.status || "").toLowerCase() === "completed").length;
+  const totalPaid = payments.filter(p => (p.status || "").toLowerCase() === "paid" || (p.status || "").toLowerCase() === "success").reduce((s, p) => s + Number(p.amount || 0), 0);
+  return <DashboardShell role="patient" title="Patient Dashboard" sub="Your appointments, payments, prescriptions and saved specialists — all in one place.">
+    {error ? <ErrorState message={error} onRetry={load} /> : <>
+    <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <StatCard label="Upcoming appointments" value={loading ? "…" : String(upcoming)} icon={<CalendarClock className="h-5 w-5" />} />
+      <StatCard label="Completed consultations" value={loading ? "…" : String(completed)} icon={<CalendarCheck className="h-5 w-5" />} />
+      <StatCard label="Total paid" value={loading ? "…" : formatBDT(totalPaid)} icon={<Wallet className="h-5 w-5" />} />
+      <StatCard label="Saved specialists" value={loading ? "…" : String(saved.length)} icon={<Heart className="h-5 w-5" />} />
+    </div>
+    <div className="no-scrollbar mt-8 flex gap-2 overflow-x-auto">
+      {([["appointments", "My Appointments"], ["payments", "Payment History"], ["saved", "Saved Specialists"]] as [Tab, string][]).map(([t, label]) =>
+        <button key={t} onClick={() => setTab(t)} className={`shrink-0 rounded-xl px-5 py-2.5 text-sm font-semibold transition ${tab === t ? "bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow" : "border border-slate-200 bg-white text-slate-600 hover:border-teal-300 hover:text-teal-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"}`}>{label}</button>)}
+    </div>
+
+    <div className="mt-6">
+    {loading ? <div className="space-y-4">{[1,2,3].map(i => <Skeleton key={i} className="h-36 w-full" />)}</div>
+    : tab === "appointments" ? (
+      appointments.length ? <div className="space-y-4">{appointments.map(a => {
+        const st = (a.status || "").toLowerCase();
+        const canCancel = st === "pending" || st === "confirmed";
+        const unpaid = st === "pending" || (a.paymentStatus || "").toLowerCase() === "unpaid";
+        return <article key={a.id} className="card p-5 sm:p-6">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white">{a.doctorName || "Doctor"}</h3>
+              <p className="text-sm font-medium text-teal-600 dark:text-teal-400">{a.department}{a.clinic ? ` · ${a.clinic}` : ""}</p>
+              <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">{formatDate(a.date)} · {formatTime(a.startTime)} – {formatTime(a.endTime)} · <span className="capitalize">{a.mode}</span> · {formatBDT(a.fee)}</p>
+              {a.symptoms && <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400"><span className="font-semibold">Symptoms:</span> {a.symptoms}</p>}
+              {a.patientPhone && <p className="mt-1 text-sm text-slate-500 dark:text-slate-400"><span className="font-semibold">Phone:</span> {a.patientPhone}</p>}
+            </div>
+            <div className="flex flex-col items-end gap-1.5"><StatusBadge status={a.status} />{a.paymentStatus && <StatusBadge status={a.paymentStatus} />}</div>
+          </div>
+          {(a.prescription || a.notes) && <div className="mt-4 rounded-xl bg-teal-50 p-4 text-sm dark:bg-teal-900/20">
+            {a.prescription && <p className="whitespace-pre-wrap text-slate-700 dark:text-slate-200"><span className="font-bold">Prescription:</span> {a.prescription}</p>}
+            {a.notes && <p className="mt-1.5 whitespace-pre-wrap text-slate-600 dark:text-slate-300"><span className="font-bold">Doctor&apos;s notes:</span> {a.notes}</p>}
+          </div>}
+          {(canCancel || unpaid) && st !== "cancelled" && <div className="mt-4 flex flex-wrap gap-2.5">
+            {unpaid && <button onClick={() => retryPay(a)} disabled={busy} className="btn-primary !px-4 !py-2"><CreditCard className="h-4 w-4" /> Pay Now</button>}
+            {canCancel && <button onClick={() => setCancelTarget(a)} className="rounded-xl border border-rose-200 px-4 py-2 text-sm font-semibold text-rose-600 transition hover:bg-rose-50 dark:border-rose-900/50 dark:hover:bg-rose-900/20">Cancel Appointment</button>}
+          </div>}
+        </article>;
+      })}</div>
+      : <EmptyState title="No appointments yet" sub="When you book a specialist, your appointments, prescriptions and invoices will appear here."><Link href="/doctors" className="btn-primary">Find a Specialist</Link></EmptyState>
+    ) : null}
+    </div></>}
+    <ConfirmDialog open={!!cancelTarget} danger busy={busy} title="Cancel this appointment?"
+      message={cancelTarget ? `Your appointment with ${cancelTarget.doctorName || "the doctor"} on ${formatDate(cancelTarget.date)} at ${formatTime(cancelTarget.startTime)} will be cancelled and the slot released. This cannot be undone.` : ""}
+      confirmLabel="Yes, cancel it" onCancel={() => setCancelTarget(null)} onConfirm={doCancel} />
+  </DashboardShell>;
+}
