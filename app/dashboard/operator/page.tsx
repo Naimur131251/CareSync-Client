@@ -121,6 +121,49 @@ export default function OperatorDashboard() {
         </form>
       </section>
     </div>
+
+    <section className="card mt-10 p-6">
+      <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-white"><FileBadge className="h-5 w-5 text-teal-600" /> My Credentials & Documents</h2>
+      <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">Update your BMDC license, department, fee, clinic and certificate information. Admins use these details for verification.</p>
+      <form onSubmit={submitCred} className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div><label className="label" htmlFor="cred-bmdc">BMDC registration no. <span className="text-rose-500">*</span></label><input id="cred-bmdc" required value={cred.bmdc} onChange={e => setCredField("bmdc", e.target.value)} placeholder="e.g. BMDC-A-12345" className="input" /></div>
+        <div><label className="label" htmlFor="cred-department">Department <span className="text-rose-500">*</span></label>
+          <select id="cred-department" required value={cred.department} onChange={e => setCredField("department", e.target.value)} className="input">
+            {["Cardiology", "Neurology", "Orthopedics", "Pediatrics", "Gynecology", "Dermatology", "ENT", "Ophthalmology", "General Medicine", "Gastroenterology", "Psychiatry", "Dentistry"].map(d => <option key={d}>{d}</option>)}
+          </select></div>
+        <div><label className="label" htmlFor="cred-fee">Consultation fee (BDT)</label><input id="cred-fee" type="number" min="0" required value={cred.fee} onChange={e => setCredField("fee", e.target.value)} placeholder="1000" className="input" /></div>
+        <div><label className="label" htmlFor="cred-clinic">Clinic / hospital <span className="text-rose-500">*</span></label><input id="cred-clinic" required value={cred.clinic} onChange={e => setCredField("clinic", e.target.value)} placeholder="e.g. Square Hospital" className="input" /></div>
+        <div><label className="label" htmlFor="cred-city">City</label>
+          <select id="cred-city" value={cred.city} onChange={e => setCredField("city", e.target.value)} className="input">
+            {["Dhaka", "Chattogram", "Khulna", "Rajshahi", "Sylhet", "Barishal", "Rangpur", "Cumilla", "Narayanganj", "Gazipur"].map(c => <option key={c}>{c}</option>)}
+          </select></div>
+        <div><label className="label" htmlFor="cred-specialty">Specialty</label><input id="cred-specialty" value={cred.specialty} onChange={e => setCredField("specialty", e.target.value)} placeholder="e.g. Interventional Cardiologist" className="input" /></div>
+        <div><label className="label" htmlFor="cred-qualifications">Qualifications</label><input id="cred-qualifications" value={cred.qualifications} onChange={e => setCredField("qualifications", e.target.value)} placeholder="e.g. MBBS, MD (Cardiology)" className="input" /></div>
+        <div><label className="label" htmlFor="cred-experience">Experience</label><input id="cred-experience" value={cred.experience} onChange={e => setCredField("experience", e.target.value)} placeholder="e.g. 10 years" className="input" /></div>
+        <div><label className="label" htmlFor="cred-certificate">Certificate / license document URL</label><input id="cred-certificate" value={cred.certificateUrl} onChange={e => setCredField("certificateUrl", e.target.value)} placeholder="https://… document link" className="input" /></div>
+        <div className="sm:col-span-2 xl:col-span-3"><button disabled={credBusy} className="btn-primary !px-6 !py-2.5"><Save className="h-4 w-4" /> {credBusy ? "Saving…" : "Save Credentials"}</button></div>
+      </form>
+    </section>
+
+    <section className="mt-10">
+      <h2 className="text-xl font-bold text-slate-900 dark:text-white">Manage Slots</h2>
+      <div className="mt-4">
+        {loading ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{[1,2,3].map(i => <Skeleton key={i} className="h-32" />)}</div>
+        : slots.length ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{slots.map(s =>
+          <article key={s.id} className="card p-5">
+            <div className="flex items-start justify-between gap-3"><div>
+              <p className="font-bold text-slate-900 dark:text-white">{formatDate(s.date)}</p>
+              <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">{formatTime(s.startTime)} – {formatTime(s.endTime)} · <span className="capitalize">{s.mode}</span></p>
+              <p className="mt-1 text-sm font-bold text-teal-600 dark:text-teal-400">{formatBDT(s.fee)}</p>
+            </div><StatusBadge status={s.status || "Available"} /></div>
+            <div className="mt-4 flex gap-2">
+              <button onClick={() => startEdit(s)} className="btn-outline flex-1 !px-3 !py-2"><Pencil className="h-4 w-4" /> Edit</button>
+              <button onClick={() => setDeleteTarget(s)} className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-rose-200 px-3 py-2 text-sm font-semibold text-rose-600 transition hover:bg-rose-50 dark:border-rose-900/50 dark:hover:bg-rose-900/20"><Trash2 className="h-4 w-4" /> Delete</button>
+            </div>
+          </article>)}</div>
+        : <EmptyState title="No slots published yet" sub="Create your first slot above — patients will be able to book it immediately." />}
+      </div>
+    </section>
     </>}
     <ConfirmDialog open={!!deleteTarget} danger busy={busy} title="Delete this slot?"
       message={deleteTarget ? `The slot on ${formatDate(deleteTarget.date)} at ${formatTime(deleteTarget.startTime)} will be removed and patients will no longer see it.` : ""}
