@@ -2,6 +2,7 @@
 import { FormEvent, useState } from "react";
 import { Clock, Mail, MapPin, Phone, Send, Siren } from "lucide-react";
 import { toast } from "sonner";
+import { PageEnter, Reveal, Stagger, StaggerItem } from "@/src/components/Animate";
 import { apiPost } from "@/src/lib/api";
 import { useLang } from "@/src/lib/i18n";
 export default function ContactPage() {
@@ -16,7 +17,7 @@ export default function ContactPage() {
     try { const d = await apiPost("/api/contact", form); toast.success(d.message || t("contact.sentFallback")); setForm({ name: "", email: "", subject: "", message: "" }); }
     catch (err: any) { toast.error(err.message); } finally { setSending(false); }
   };
-  return <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+  return <PageEnter className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
     <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">{t("contact.title")}</h1>
     <p className="mt-2 max-w-2xl text-slate-600 dark:text-slate-400">{t("contact.sub")}</p>
     <div className="mt-8 flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 dark:border-rose-900/50 dark:bg-rose-900/20 dark:text-rose-200">
@@ -24,18 +25,18 @@ export default function ContactPage() {
       <p><strong>{t("contact.emergencyTitle")}</strong>{t("contact.emergencyText1")}<strong>999</strong>{t("contact.emergencyText2")}<strong>16263</strong>{t("contact.emergencyText3")}</p>
     </div>
     <div className="mt-8 grid items-start gap-6 lg:grid-cols-5">
-      <div className="space-y-5 lg:col-span-2">
+      <Stagger className="space-y-5 lg:col-span-2">
         {[[Phone, "contact.hotlinesTitle", "contact.hotlinesText"],
           [Mail, "contact.emailTitle", "contact.emailText"],
           [MapPin, "contact.officeTitle", "contact.officeText"],
           [Clock, "contact.hoursTitle", "contact.hoursText"]].map(([Icon, title, text]: any) =>
-          <div key={title} className="card flex gap-4 p-5"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-600 dark:bg-teal-900/30 dark:text-teal-300"><Icon className="h-5 w-5" /></span>
-          <div><h3 className="font-bold text-slate-900 dark:text-white">{t(title)}</h3><p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-slate-600 dark:text-slate-400">{t(text)}</p></div></div>)}
-        <div className="card overflow-hidden">
+          <StaggerItem key={title}><div className="card flex gap-4 p-5"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-600 dark:bg-teal-900/30 dark:text-teal-300"><Icon className="h-5 w-5" /></span>
+          <div><h3 className="font-bold text-slate-900 dark:text-white">{t(title)}</h3><p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-slate-600 dark:text-slate-400">{t(text)}</p></div></div></StaggerItem>)}
+        <StaggerItem><div className="card overflow-hidden">
           <iframe title={t("contact.mapTitle")} src="https://www.google.com/maps?q=Dhanmondi,+Dhaka,+Bangladesh&output=embed" className="h-64 w-full border-0" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
-        </div>
-      </div>
-      <form onSubmit={submit} className="card p-6 sm:p-8 lg:col-span-3">
+        </div></StaggerItem>
+      </Stagger>
+      <Reveal className="lg:col-span-3"><form onSubmit={submit} className="card p-6 sm:p-8">
         <h2 className="text-xl font-bold text-slate-900 dark:text-white">{t("contact.formTitle")}</h2>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t("contact.formSub")}</p>
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -49,7 +50,7 @@ export default function ContactPage() {
         <div className="mt-4"><label className="label" htmlFor="message">{t("contact.messageLabel")}</label>
           <textarea id="message" value={form.message} onChange={e => set("message", e.target.value)} rows={6} placeholder={t("contact.messagePlaceholder")} className="input resize-none" /></div>
         <button disabled={sending} className="btn-primary mt-6 w-full py-3! sm:w-auto px-8!"><Send className="h-4 w-4" /> {sending ? t("contact.sending") : t("contact.sendMessage")}</button>
-      </form>
+      </form></Reveal>
     </div>
-  </div>;
+  </PageEnter>;
 }

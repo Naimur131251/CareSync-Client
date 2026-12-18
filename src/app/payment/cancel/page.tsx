@@ -1,2 +1,3 @@
 import PaymentResult from "@/src/components/PaymentResult";
-export default function Page() { return <PaymentResult kind="cancel" />; }
+import { PageEnter } from "@/src/components/Animate";
+export default function Page() { return <PageEnter><PaymentResult kind="cancel" /></PageEnter>; }

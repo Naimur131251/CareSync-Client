@@ -3,6 +3,7 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import { BadgeCheck, BarChart3, CalendarCheck, CalendarPlus, Clock, FileBadge, Pencil, Save, ShieldAlert, Download, Star, Trash2, Users, Wallet, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import DashboardShell, { BarChart, StatCard } from "@/src/components/DashboardShell";
+import { PageEnter, Reveal, Stagger, StaggerItem } from "@/src/components/Animate";
 import { ConfirmDialog, EmptyState, ErrorState, Skeleton, StatusBadge } from "@/src/components/ui";
 import { apiDelete, apiGet, apiPost, apiPut } from "@/src/lib/api";
 import { formatBDT, formatDate, formatTime } from "@/src/lib/format";
@@ -77,7 +78,7 @@ export default function OperatorDashboard() {
   const draftFor = (a: Appointment) => drafts[a.id] || { prescription: a.prescription || "", notes: a.notes || "" };
   const setDraft = (a: Appointment, k: "prescription" | "notes", v: string) => setDrafts(d => ({ ...d, [a.id]: { ...draftFor(a), [k]: v } }));
   return <DashboardShell role="operator" title={t("operator.title")} sub={t("operator.sub")}>
-    {error ? <ErrorState message={error} onRetry={load} /> : <>
+    {error ? <ErrorState message={error} onRetry={load} /> : <PageEnter>
     {doctor && (() => {
       const st = (doctor.status || "pending").toLowerCase();
       const banner = st === "approved"
@@ -87,24 +88,24 @@ export default function OperatorDashboard() {
         : st === "suspended"
         ? { cls: "border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-900/50 dark:bg-rose-900/20 dark:text-rose-100", Icon: ShieldAlert, title: t("operator.bannerSuspendedTitle"), sub: t("operator.bannerSuspendedSub") }
         : { cls: "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900/50 dark:bg-amber-900/20 dark:text-amber-100", Icon: Clock, title: t("operator.bannerPendingTitle"), sub: t("operator.bannerPendingSub") };
-      return <div className={`mb-6 flex gap-3.5 rounded-2xl border p-5 ${banner.cls}`}>
+      return <Reveal><div className={`mb-6 flex gap-3.5 rounded-2xl border p-5 ${banner.cls}`}>
         <banner.Icon className="mt-0.5 h-6 w-6 shrink-0" />
         <div><p className="font-bold">{banner.title}</p><p className="mt-0.5 text-sm leading-relaxed opacity-90">{banner.sub}</p></div>
-      </div>;
+      </div></Reveal>;
     })()}
-    <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-      <StatCard label={t("operator.statTotalAppts")} value={loading ? "…" : String(analytics?.totalAppointments ?? 0)} icon={<Users className="h-5 w-5" />} />
-      <StatCard label={t("operator.statRevenue")} value={loading ? "…" : formatBDT(analytics?.revenue)} icon={<Wallet className="h-5 w-5" />} />
-      <StatCard label={t("operator.statRating")} value={loading ? "…" : `${Number(analytics?.avgRating || 0).toFixed(1)} / 5`} icon={<Star className="h-5 w-5" />} />
-      <StatCard label={t("dash.completedConsultations")} value={loading ? "…" : String(analytics?.completedCount ?? 0)} icon={<CalendarCheck className="h-5 w-5" />} />
-    </div>
+    <Stagger className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <StaggerItem className="h-full [&>*]:h-full"><StatCard label={t("operator.statTotalAppts")} value={loading ? "…" : String(analytics?.totalAppointments ?? 0)} icon={<Users className="h-5 w-5" />} /></StaggerItem>
+      <StaggerItem className="h-full [&>*]:h-full"><StatCard label={t("operator.statRevenue")} value={loading ? "…" : formatBDT(analytics?.revenue)} icon={<Wallet className="h-5 w-5" />} /></StaggerItem>
+      <StaggerItem className="h-full [&>*]:h-full"><StatCard label={t("operator.statRating")} value={loading ? "…" : `${Number(analytics?.avgRating || 0).toFixed(1)} / 5`} icon={<Star className="h-5 w-5" />} /></StaggerItem>
+      <StaggerItem className="h-full [&>*]:h-full"><StatCard label={t("dash.completedConsultations")} value={loading ? "…" : String(analytics?.completedCount ?? 0)} icon={<CalendarCheck className="h-5 w-5" />} /></StaggerItem>
+    </Stagger>
     <div className="mt-6 grid items-start gap-6 xl:grid-cols-3">
-      <section className="card p-6 xl:col-span-2">
+      <Reveal className="xl:col-span-2"><section className="card p-6">
         <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-white"><BarChart3 className="h-5 w-5 text-teal-600" /> {t("operator.monthlyVolume")}</h2>
         {loading ? <Skeleton className="mt-5 h-52 w-full" /> : <div className="mt-5"><BarChart data={analytics?.monthlyVolume || []} /></div>}
         {!!analytics?.statusBreakdown?.length && <div className="mt-5 flex flex-wrap gap-2">{analytics.statusBreakdown.map((s: any) =>
           <span key={s.status} className="inline-flex items-center gap-2 rounded-full bg-slate-50 px-3 py-1.5 text-xs font-medium dark:bg-slate-800"><StatusBadge status={s.status} /> {s.count}</span>)}</div>}
-      </section>
+      </section></Reveal>
       <section className="card p-6">
         <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-white"><CalendarPlus className="h-5 w-5 text-teal-600" /> {editing ? t("operator.editSlot") : t("operator.createSlot")}</h2>
         <p className="mt-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{t("operator.slotFormSub")}</p>
@@ -150,7 +151,7 @@ export default function OperatorDashboard() {
       </form>
     </section>
 
-    <section className="mt-10">
+    <Reveal><section className="mt-10">
       <h2 className="text-xl font-bold text-slate-900 dark:text-white">{t("operator.manageSlots")}</h2>
       <div className="mt-4">
         {loading ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{[1,2,3].map(i => <Skeleton key={i} className="h-32" />)}</div>
@@ -168,7 +169,7 @@ export default function OperatorDashboard() {
           </article>)}</div>
         : <EmptyState title={t("operator.noSlotsTitle")} sub={t("operator.noSlotsSub")} />}
       </div>
-    </section>
+    </section></Reveal>
 
     <section className="mt-10">
       <h2 className="text-xl font-bold text-slate-900 dark:text-white">{t("operator.queueTitle")}</h2>
@@ -208,7 +209,7 @@ export default function OperatorDashboard() {
           </article>;
         }) : <EmptyState title={t("operator.queueEmptyTitle")} sub={t("operator.queueEmptySub")} />}
       </div>
-    </section></>}
+    </section></PageEnter>}
     <ConfirmDialog open={!!deleteTarget} danger busy={busy} title={t("operator.deleteSlotTitle")}
       message={deleteTarget ? t("operator.deleteSlotMessage").replace("{date}", formatDate(deleteTarget.date)).replace("{time}", formatTime(deleteTarget.startTime)) : ""}
       confirmLabel={t("operator.yesDelete")} onCancel={() => setDeleteTarget(null)} onConfirm={doDelete} />

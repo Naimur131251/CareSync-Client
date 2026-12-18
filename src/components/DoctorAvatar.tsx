@@ -1,8 +1,9 @@
 "use client";
-// Designed monogram avatar for doctors. Seed/demo doctors have no real
-// photo, so instead of mismatched stock faces we show elegant initials on
-// a department-coloured gradient. A real uploaded photo (ImgBB/Google)
-// is always shown as-is; old placeholder face URLs are treated as "no photo".
+import { useState } from "react";
+// Doctor photo with monogram fallback. Seeded doctors use generated
+// portraits from /public/doctors; a real uploaded photo (ImgBB/Google)
+// is always shown as-is. Old placeholder stock URLs count as "no photo",
+// and initials show only if an image is missing or fails to load.
 const DEPT_GRADIENTS: Record<string, string> = {
   cardiology: "from-rose-500 via-red-500 to-orange-500",
   neurology: "from-violet-600 via-purple-600 to-indigo-600",
@@ -41,8 +42,9 @@ export function realPhoto(image?: string) {
 export default function DoctorAvatar({ name, department, image, className = "h-24 w-24 text-3xl", rounded = "rounded-full" }: {
   name?: string; department?: string; image?: string; className?: string; rounded?: string;
 }) {
-  const photo = realPhoto(image);
-  if (photo) return <img src={photo} alt={name || "Doctor"} className={`${className} ${rounded} object-cover object-top`} />;
+  const [failed, setFailed] = useState(false);
+  const photo = failed ? "" : realPhoto(image);
+  if (photo) return <img src={photo} alt={name || "Doctor"} onError={() => setFailed(true)} className={`${className} ${rounded} object-cover object-top`} />;
   return (
     <div aria-label={name} role="img" className={`relative flex shrink-0 items-center justify-center overflow-hidden bg-linear-to-br font-extrabold tracking-wide text-white ${deptGradient(department, name)} ${className} ${rounded}`}>
       <span aria-hidden className="absolute -right-3 -top-3 h-10 w-10 rounded-full bg-white/20" />

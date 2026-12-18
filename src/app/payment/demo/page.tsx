@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CreditCard, FlaskConical, ShieldCheck, XCircle } from "lucide-react";
 import { toast } from "sonner";
+import { PageEnter, Reveal } from "@/src/components/Animate";
 import { apiPost } from "@/src/lib/api";
 import { useLang } from "@/src/lib/i18n";
 function DemoInner() {
@@ -19,8 +20,8 @@ function DemoInner() {
       router.push(outcome === "success" ? "/payment/success" : outcome === "fail" ? "/payment/fail" : "/payment/cancel");
     } catch (e: any) { toast.error(e.message); setBusy(""); }
   };
-  return <div className="mx-auto max-w-md px-4 py-14 sm:px-6">
-    <div className="card overflow-hidden">
+  return <PageEnter className="mx-auto max-w-md px-4 py-14 sm:px-6">
+    <Reveal delay={0.05}><div className="card overflow-hidden">
       <div className="bg-linear-to-r from-[#0a1628] to-teal-800 px-6 py-6 text-white">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-amber-950"><FlaskConical className="h-3.5 w-3.5" /> {t("pay.demoBadge")}</span>
         <h1 className="mt-3 text-2xl font-extrabold">{t("pay.checkoutTitle")}</h1>
@@ -39,8 +40,8 @@ function DemoInner() {
         </div>
         <p className="mt-5 flex items-center justify-center gap-1.5 text-center text-xs text-slate-400"><ShieldCheck className="h-4 w-4 text-teal-500" /> {t("pay.noRealMoney")}<Link href="/dashboard/patient" className="font-semibold text-teal-600 hover:underline">{t("pay.backDashboard")}</Link></p>
       </div>
-    </div>
-  </div>;
+    </div></Reveal>
+  </PageEnter>;
 }
-function LoadingCheckout() { const { t } = useLang(); return <div className="py-28 text-center text-slate-500">{t("pay.loadingCheckout")}</div>; }
+function LoadingCheckout() { const { t } = useLang(); return <PageEnter className="py-28 text-center text-slate-500">{t("pay.loadingCheckout")}</PageEnter>; }
 export default function DemoPaymentPage() { return <Suspense fallback={<LoadingCheckout />}><DemoInner /></Suspense>; }

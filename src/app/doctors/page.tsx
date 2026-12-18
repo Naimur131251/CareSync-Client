@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight, Search, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import DoctorCard from "@/src/components/DoctorCard";
+import { PageEnter, Reveal } from "@/src/components/Animate";
 import { CardSkeleton, EmptyState, ErrorState } from "@/src/components/ui";
 import { apiGet, apiPost } from "@/src/lib/api";
 import { useAuth } from "@/src/lib/auth";
@@ -39,7 +40,7 @@ function DoctorsInner() {
     catch (e: any) { toast.error(e.message); }
   };
   const resetPage = (fn: () => void) => { fn(); setPage(1); };
-  return <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+  return <PageEnter className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
     <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">{t("nav.doctors")}</h1>
     <p className="mt-2 text-slate-600 dark:text-slate-400">{t("doctors.sub")}</p>
     <div className="card mt-8 p-5">
@@ -56,17 +57,17 @@ function DoctorsInner() {
       </div>
     </div>
     <p className="mt-6 text-sm text-slate-500 dark:text-slate-400">{loading ? t("doctors.searching") : t(total === 1 ? "doctors.foundOne" : "doctors.foundMany").replace("{count}", String(total))}</p>
-    <div className="mt-4">
+    <Reveal className="mt-4">
       {loading ? <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{Array.from({ length: 8 }).map((_, i) => <CardSkeleton key={i} />)}</div>
       : error ? <ErrorState message={error} onRetry={load} />
       : doctors.length ? <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{doctors.map(d => <DoctorCard key={d.id} doctor={d} saved={savedIds.includes(d.id)} onToggleSave={toggleSave} />)}</div>
       : <EmptyState title={t("doctors.emptyTitle")} sub={t("doctors.emptySub")} />}
-    </div>
+    </Reveal>
     {pages > 1 && <div className="mt-10 flex items-center justify-center gap-2">
       <button disabled={page <= 1} onClick={() => setPage(page - 1)} className="btn-outline px-3!"><ChevronLeft className="h-4 w-4" /></button>
       {Array.from({ length: pages }).map((_, i) => <button key={i} onClick={() => setPage(i + 1)} className={page === i + 1 ? "btn-primary px-4!" : "btn-outline px-4!"}>{i + 1}</button>)}
       <button disabled={page >= pages} onClick={() => setPage(page + 1)} className="btn-outline px-3!"><ChevronRight className="h-4 w-4" /></button>
     </div>}
-  </div>;
+  </PageEnter>;
 }
 export default function DoctorsPage() { return <Suspense fallback={<div className="mx-auto max-w-7xl px-4 py-10"><div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{Array.from({ length: 8 }).map((_, i) => <CardSkeleton key={i} />)}</div></div>}><DoctorsInner /></Suspense>; }

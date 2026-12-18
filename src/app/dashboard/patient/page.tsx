@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { CalendarCheck, CalendarClock, CreditCard, Download, FileText, Heart, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import DashboardShell, { StatCard } from "@/src/components/DashboardShell";
+import { PageEnter, Reveal, Stagger, StaggerItem } from "@/src/components/Animate";
 import DoctorCard from "@/src/components/DoctorCard";
 import ReviewForm from "@/src/components/ReviewForm";
 import { useLang } from "@/src/lib/i18n";
@@ -106,13 +107,13 @@ export default function PatientDashboard() {
   const completed = appointments.filter(a => (a.status || "").toLowerCase() === "completed").length;
   const totalPaid = payments.filter(p => (p.status || "").toLowerCase() === "paid" || (p.status || "").toLowerCase() === "success").reduce((s, p) => s + Number(p.amount || 0), 0);
   return <DashboardShell role="patient" title={t("patient.title")} sub={t("patient.sub")}>
-    {error ? <ErrorState message={error} onRetry={load} /> : <>
-    <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-      <StatCard label={t("patient.statUpcoming")} value={loading ? "…" : String(upcoming)} icon={<CalendarClock className="h-5 w-5" />} />
-      <StatCard label={t("dash.completedConsultations")} value={loading ? "…" : String(completed)} icon={<CalendarCheck className="h-5 w-5" />} />
-      <StatCard label={t("patient.statTotalPaid")} value={loading ? "…" : formatBDT(totalPaid)} icon={<Wallet className="h-5 w-5" />} />
-      <StatCard label={t("patient.statSaved")} value={loading ? "…" : String(saved.length)} icon={<Heart className="h-5 w-5" />} />
-    </div>
+    {error ? <ErrorState message={error} onRetry={load} /> : <PageEnter>
+    <Stagger className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <StaggerItem className="h-full [&>*]:h-full"><StatCard label={t("patient.statUpcoming")} value={loading ? "…" : String(upcoming)} icon={<CalendarClock className="h-5 w-5" />} /></StaggerItem>
+      <StaggerItem className="h-full [&>*]:h-full"><StatCard label={t("dash.completedConsultations")} value={loading ? "…" : String(completed)} icon={<CalendarCheck className="h-5 w-5" />} /></StaggerItem>
+      <StaggerItem className="h-full [&>*]:h-full"><StatCard label={t("patient.statTotalPaid")} value={loading ? "…" : formatBDT(totalPaid)} icon={<Wallet className="h-5 w-5" />} /></StaggerItem>
+      <StaggerItem className="h-full [&>*]:h-full"><StatCard label={t("patient.statSaved")} value={loading ? "…" : String(saved.length)} icon={<Heart className="h-5 w-5" />} /></StaggerItem>
+    </Stagger>
     <div className="no-scrollbar mt-8 flex gap-2 overflow-x-auto">
       {([["appointments", "nav.myAppointments"], ["payments", "patient.tabPayments"], ["saved", "patient.statSaved"]] as [Tab, string][]).map(([tabKey, label]) =>
         <button key={tabKey} onClick={() => setTab(tabKey)} className={`shrink-0 rounded-xl px-5 py-2.5 text-sm font-semibold transition ${tab === tabKey ? "bg-linear-to-r from-teal-600 to-emerald-600 text-white shadow" : "border border-slate-200 bg-white text-slate-600 hover:border-teal-300 hover:text-teal-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"}`}>{t(label)}</button>)}
@@ -171,10 +172,10 @@ export default function PatientDashboard() {
       : <EmptyState title={t("patient.noSavedTitle")} sub={t("patient.noSavedSub")}><Link href="/doctors" className="btn-primary">{t("common.browseSpecialists")}</Link></EmptyState>
     )}
     </div>
-    <div className="card mt-8 flex flex-wrap items-center justify-between gap-4 p-6">
+    <Reveal><div className="card mt-8 flex flex-wrap items-center justify-between gap-4 p-6">
       <div className="flex items-center gap-3"><FileText className="h-8 w-8 text-teal-600" /><div><p className="font-bold text-slate-900 dark:text-white">{t("patient.needConsultation")}</p><p className="text-sm text-slate-500 dark:text-slate-400">{t("patient.needConsultationSub")}</p></div></div>
       <Link href="/doctors" className="btn-primary">{t("common.book")}</Link>
-    </div></>}
+    </div></Reveal></PageEnter>}
     <ConfirmDialog open={!!cancelTarget} danger busy={busy} title={t("patient.cancelTitle")}
       message={cancelTarget ? t("patient.cancelMessage").replace("{doctor}", cancelTarget.doctorName || t("patient.theDoctor")).replace("{date}", formatDate(cancelTarget.date)).replace("{time}", formatTime(cancelTarget.startTime)) : ""}
       confirmLabel={t("patient.yesCancel")} onCancel={() => setCancelTarget(null)} onConfirm={doCancel} />

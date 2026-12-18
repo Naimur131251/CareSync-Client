@@ -4,6 +4,7 @@ import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
 import { Camera, Save } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, Skeleton } from "@/src/components/ui";
+import { PageEnter, Reveal } from "@/src/components/Animate";
 import { apiPut } from "@/src/lib/api";
 import { useAuth } from "@/src/lib/auth";
 import { useLang } from "@/src/lib/i18n";
@@ -33,11 +34,11 @@ export default function ProfilePage() {
     try { const d = await apiPut("/api/auth/profile", form); if (d.user) setUser(d.user); toast.success(t("profile.updated")); }
     catch (err: any) { toast.error(err.message); } finally { setBusy(false); }
   };
-  if (loading || !user) return <div className="mx-auto max-w-2xl px-4 py-14"><Skeleton className="h-10 w-64" /><Skeleton className="mt-6 h-96 w-full" /></div>;
+  if (loading || !user) return <PageEnter className="mx-auto max-w-2xl px-4 py-14"><Skeleton className="h-10 w-64" /><Skeleton className="mt-6 h-96 w-full" /></PageEnter>;
   return <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
-    <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">{t("nav.profile")}</h1>
-    <p className="mt-1.5 text-slate-600 dark:text-slate-400">{t("profile.sub")}</p>
-    <form onSubmit={submit} className="card mt-8 p-6 sm:p-8">
+    <PageEnter><h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">{t("nav.profile")}</h1>
+    <p className="mt-1.5 text-slate-600 dark:text-slate-400">{t("profile.sub")}</p></PageEnter>
+    <Reveal delay={0.05}><form onSubmit={submit} className="card mt-8 p-6 sm:p-8">
       <div className="flex flex-wrap items-center gap-5">
         <Avatar name={form.name || user.name} image={form.image || undefined} size="h-24 w-24" />
         <div>
@@ -58,6 +59,6 @@ export default function ProfilePage() {
       <div className="mt-4"><label className="label" htmlFor="bio">{t("profile.bio")}</label>
         <textarea id="bio" value={form.bio} onChange={e => set("bio", e.target.value)} rows={4} placeholder={user.role === "operator" ? t("profile.bioPlaceholderDoctor") : t("profile.bioPlaceholderPatient")} className="input resize-none" /></div>
       <button disabled={busy} className="btn-primary mt-6 px-8! py-3!"><Save className="h-4 w-4" /> {busy ? t("common.saving") : t("profile.saveChanges")}</button>
-    </form>
+    </form></Reveal>
   </div>;
 }

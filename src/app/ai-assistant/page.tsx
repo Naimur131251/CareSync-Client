@@ -3,6 +3,7 @@ import Link from "next/link";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { AlertTriangle, Bot, Send, Sparkles, Star, User } from "lucide-react";
 import { toast } from "sonner";
+import { PageEnter, Reveal, Stagger, StaggerItem } from "@/src/components/Animate";
 import { apiPost } from "@/src/lib/api";
 import { dictionaries, useLang } from "@/src/lib/i18n";
 import { formatBDT } from "@/src/lib/format";
@@ -28,15 +29,15 @@ export default function AiAssistantPage() {
   };
   const onSubmit = (e: FormEvent) => { e.preventDefault(); send(input); };
   return <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-    <div className="text-center">
+    <PageEnter className="text-center">
       <span className="inline-flex items-center gap-2 rounded-full bg-teal-50 px-3.5 py-1.5 text-xs font-bold text-teal-700 dark:bg-teal-900/30 dark:text-teal-300"><Sparkles className="h-4 w-4" /> {t("nav.ai")}</span>
       <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">{t("ai.title")}</h1>
       <p className="mx-auto mt-2 max-w-xl text-slate-600 dark:text-slate-400">{t("ai.sub")}</p>
-    </div>
-    <div className="mt-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-900/50 dark:bg-amber-900/20 dark:text-amber-200">
+    </PageEnter>
+    <Reveal delay={0.05}><div className="mt-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-900/50 dark:bg-amber-900/20 dark:text-amber-200">
       <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
       <p><strong>{t("ai.safetyTitle")}</strong>{t("ai.safetyText1")}<strong>999</strong>{t("ai.safetyText2")}</p>
-    </div>
+    </div></Reveal>
     <div className="card mt-6 overflow-hidden">
       <div className="flex items-center gap-3 border-b border-slate-100 bg-linear-to-r from-teal-700 to-emerald-700 px-5 py-4 text-white dark:border-slate-800">
         <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15"><Bot className="h-6 w-6" /></span>
@@ -64,7 +65,7 @@ export default function AiAssistantPage() {
         <div ref={bottomRef} />
       </div>
       <div className="border-t border-slate-100 p-4 dark:border-slate-800">
-        <div className="no-scrollbar mb-3 flex gap-2 overflow-x-auto pb-1">{SUGGESTIONS.map(s => <button key={s} onClick={() => send(dictionaries.en[s])} className="shrink-0 rounded-full border border-teal-200 px-3.5 py-1.5 text-xs font-medium text-teal-700 transition hover:bg-teal-50 dark:border-teal-800 dark:text-teal-300 dark:hover:bg-teal-900/30">{t(s)}</button>)}</div>
+        <Stagger className="no-scrollbar mb-3 flex gap-2 overflow-x-auto pb-1">{SUGGESTIONS.map(s => <StaggerItem key={s} className="shrink-0"><button onClick={() => send(dictionaries.en[s])} className="shrink-0 rounded-full border border-teal-200 px-3.5 py-1.5 text-xs font-medium text-teal-700 transition hover:bg-teal-50 dark:border-teal-800 dark:text-teal-300 dark:hover:bg-teal-900/30">{t(s)}</button></StaggerItem>)}</Stagger>
         <form onSubmit={onSubmit} className="flex gap-2">
           <input value={input} onChange={e => setInput(e.target.value)} placeholder={t("ai.placeholder")} className="input flex-1 py-3!" />
           <button disabled={typing || !input.trim()} className="btn-primary px-5!"><Send className="h-5 w-5" /><span className="hidden sm:inline">{t("ai.ask")}</span></button>

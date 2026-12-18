@@ -6,6 +6,7 @@ import { BadgeCheck, Building2, CalendarDays, Clock, CreditCard, GraduationCap, 
 import { toast } from "sonner";
 import { EmptyState, ErrorState, Skeleton } from "@/src/components/ui";
 import DoctorAvatar, { deptGradient } from "@/src/components/DoctorAvatar";
+import { PageEnter, Reveal } from "@/src/components/Animate";
 import { apiGet, apiPost } from "@/src/lib/api";
 import { useAuth } from "@/src/lib/auth";
 import { useLang } from "@/src/lib/i18n";
@@ -46,7 +47,7 @@ export default function DoctorDetailPage() {
   };
   if (loading) return <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6"><Skeleton className="h-56 w-full" /><div className="mt-6 grid gap-6 lg:grid-cols-3"><Skeleton className="h-96 lg:col-span-2" /><Skeleton className="h-96" /></div></div>;
   if (error || !doctor) return <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6"><ErrorState message={error || t("doctor.notFound")} onRetry={load} /></div>;
-  return <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+  return <PageEnter className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
     <Link href="/doctors" className="text-sm font-semibold text-teal-600 hover:underline dark:text-teal-400">{t("doctor.back")}</Link>
     <div className="card mt-4 overflow-hidden">
       <div className={`relative h-28 overflow-hidden bg-linear-to-r ${deptGradient(doctor.department, doctor.name)}`}><span aria-hidden className="absolute -right-8 -top-12 h-40 w-40 rounded-full bg-white/15" /><span aria-hidden className="absolute left-1/3 top-10 h-3 w-3 rounded-full bg-white/40" /></div>
@@ -73,7 +74,7 @@ export default function DoctorDetailPage() {
 
     <div className="mt-8 grid items-start gap-6 lg:grid-cols-3">
       <div className="space-y-6 lg:col-span-2">
-        <section className="card p-6 sm:p-8">
+        <Reveal><section className="card p-6 sm:p-8">
           <h2 className="text-xl font-bold text-slate-900 dark:text-white">{t("doctor.about").replace("{name}", doctor.name)}</h2>
           <p className="mt-3 leading-relaxed text-slate-600 dark:text-slate-400">{doctor.about || t("doctor.aboutFallback").replace("{name}", doctor.name).replace("{department}", doctor.department || "").replace("{clinic}", doctor.clinic || t("doctor.partnerClinic")).replace("{cityPart}", doctor.city ? `, ${doctor.city}` : "")}</p>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -82,8 +83,8 @@ export default function DoctorDetailPage() {
             <div className="flex gap-3 rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60"><Building2 className="h-6 w-6 shrink-0 text-teal-600" /><div><p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t("doctor.chamber")}</p><p className="mt-0.5 text-sm font-medium text-slate-800 dark:text-slate-100">{doctor.clinic || "—"}{doctor.city ? `, ${doctor.city}` : ""}</p></div></div>
             <div className="flex gap-3 rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60"><Video className="h-6 w-6 shrink-0 text-teal-600" /><div><p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t("doctor.modes")}</p><p className="mt-0.5 text-sm font-medium text-slate-800 dark:text-slate-100">{t("doctor.modesValue")}</p></div></div>
           </div>
-        </section>
-        <section className="card p-6 sm:p-8">
+        </section></Reveal>
+        <Reveal><section className="card p-6 sm:p-8">
           <h2 className="text-xl font-bold text-slate-900 dark:text-white">{t("doctor.reviewsTitle")}</h2>
           {reviews.length ? <div className="mt-5 space-y-5">{reviews.map((r, i) => <div key={r.id || i} className="border-b border-slate-100 pb-5 last:border-0 last:pb-0 dark:border-slate-800">
             <div className="flex items-center justify-between gap-3"><p className="font-semibold text-slate-900 dark:text-white">{r.patientName || r.name || t("doctor.patientFallback")}</p>
@@ -91,10 +92,10 @@ export default function DoctorDetailPage() {
             <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{r.text || r.comment}</p>
             {r.createdAt && <p className="mt-1 text-xs text-slate-400">{formatDate(r.createdAt)}</p>}</div>)}</div>
           : <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">{t("doctor.noReviews")}</p>}
-        </section>
+        </section></Reveal>
       </div>
 
-      <aside className="card p-6 lg:sticky lg:top-24">
+      <Reveal className="lg:sticky lg:top-24"><aside className="card p-6">
         <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-white"><CalendarDays className="h-5 w-5 text-teal-600" /> {t("doctor.slotsTitle")}</h2>
         {grouped.length ? <div className="mt-4 max-h-80 space-y-5 overflow-y-auto pr-1">
           {grouped.map(([date, daySlots]) => <div key={date}>
@@ -116,7 +117,7 @@ export default function DoctorDetailPage() {
           <p className="mt-0.5 capitalize text-teal-700 dark:text-teal-300">{t("doctor.modeConsultation").replace("{mode}", modeLabel(selectedSlot.mode) || "")} · {formatBDT(selectedSlot.fee)}</p></div>}
         <button onClick={book} disabled={booking} className="btn-primary mt-5 w-full py-3!"><CreditCard className="h-5 w-5" /> {booking ? t("doctor.reserving") : t("doctor.bookPay")}</button>
         <p className="mt-3 text-center text-xs leading-relaxed text-slate-400">{t("doctor.paymentNote")}</p>
-      </aside>
+      </aside></Reveal>
     </div>
-  </div>;
+  </PageEnter>;
 }

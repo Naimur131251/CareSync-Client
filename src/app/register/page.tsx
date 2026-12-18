@@ -5,6 +5,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { Check, HeartPulse, Stethoscope, User, UserPlus, X } from "lucide-react";
 import { toast } from "sonner";
 import GoogleButton from "@/src/components/GoogleButton";
+import { PageEnter, Reveal } from "@/src/components/Animate";
 import { useAuth } from "@/src/lib/auth";
 import { useLang } from "@/src/lib/i18n";
 import { dashboardPath } from "@/src/lib/types";
@@ -36,12 +37,12 @@ export default function RegisterPage() {
     } catch (err: any) { toast.error(err.message); } finally { setBusy(false); }
   };
   return <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
-    <div className="text-center">
+    <PageEnter className="text-center">
       <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-linear-to-br from-teal-500 to-emerald-600 text-white shadow-lg shadow-teal-600/25"><HeartPulse className="h-8 w-8" /></span>
       <h1 className="mt-4 text-3xl font-extrabold text-slate-900 dark:text-white">{t("auth.createTitle")}</h1>
       <p className="mt-1.5 text-slate-600 dark:text-slate-400">{t("auth.registerSub")}</p>
-    </div>
-    <form onSubmit={submit} className="card mt-8 p-6 sm:p-8">
+    </PageEnter>
+    <Reveal delay={0.05}><form onSubmit={submit} className="card mt-8 p-6 sm:p-8">
       <p className="label">{t("auth.registeringAs")}</p>
       <div className="grid grid-cols-2 gap-3">
         {([["patient", User, "auth.patientTitle", "auth.patientSub"], ["operator", Stethoscope, "auth.doctorTitle", "auth.doctorSub"]] as const).map(([r, Icon, title, sub]) =>
@@ -84,6 +85,6 @@ export default function RegisterPage() {
       <div className="my-5 flex items-center gap-3 text-xs font-medium text-slate-400"><span className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />{t("common.or")}<span className="h-px flex-1 bg-slate-200 dark:bg-slate-700" /></div>
       <GoogleButton />
       <p className="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">{t("auth.alreadyAccount")}<Link href="/login" className="font-bold text-teal-600 hover:underline dark:text-teal-400">{t("nav.login")}</Link></p>
-    </form>
+    </form></Reveal>
   </div>;
 }
