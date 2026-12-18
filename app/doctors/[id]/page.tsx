@@ -90,6 +90,30 @@ export default function DoctorDetailPage() {
           : <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">No written reviews yet. Completed consultations can be reviewed from the patient dashboard.</p>}
         </section>
       </div>
+
+      <aside className="card p-6 lg:sticky lg:top-24">
+        <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-white"><CalendarDays className="h-5 w-5 text-teal-600" /> Available slots</h2>
+        {grouped.length ? <div className="mt-4 max-h-80 space-y-5 overflow-y-auto pr-1">
+          {grouped.map(([date, daySlots]) => <div key={date}>
+            <p className="mb-2 text-sm font-bold text-slate-800 dark:text-slate-100">{formatDate(date)}</p>
+            <div className="grid grid-cols-2 gap-2">{daySlots.map(s => {
+              const taken = s.status && s.status.toLowerCase() !== "available" && s.status.toLowerCase() !== "open";
+              return <button key={s.id} disabled={!!taken} onClick={() => setSelected(s.id)}
+                className={`rounded-xl border px-2 py-2.5 text-left text-xs transition ${selected === s.id ? "border-teal-600 bg-teal-600 text-white shadow-md" : taken ? "cursor-not-allowed border-slate-100 bg-slate-50 text-slate-300 line-through dark:border-slate-800 dark:bg-slate-800/50" : "border-slate-200 hover:border-teal-400 hover:bg-teal-50 dark:border-slate-700 dark:hover:bg-teal-900/20"}`}>
+                <span className="block font-bold">{formatTime(s.startTime)} – {formatTime(s.endTime)}</span>
+                <span className="mt-0.5 block capitalize opacity-80">{s.mode} · {formatBDT(s.fee)}</span></button>;
+            })}</div></div>)}
+        </div> : <div className="mt-4"><EmptyState title="No open slots right now" sub="This doctor has not published upcoming slots yet. Please check back soon or browse other specialists." /></div>}
+        <label className="label mt-5" htmlFor="phone">Phone number <span className="text-rose-500">*</span></label>
+        <input id="phone" type="tel" required value={phone} onChange={e => setPhone(e.target.value)} placeholder="01XXXXXXXXX" className="input" autoComplete="tel" />
+        <label className="label mt-4" htmlFor="symptoms">Describe your symptoms <span className="text-rose-500">*</span></label>
+        <textarea id="symptoms" required value={symptoms} onChange={e => setSymptoms(e.target.value)} rows={3} placeholder="e.g. Chest discomfort while climbing stairs for the last 2 weeks…" className="input resize-none" />
+        {selectedSlot && <div className="mt-4 rounded-xl bg-teal-50 p-3.5 text-sm dark:bg-teal-900/20">
+          <p className="font-semibold text-teal-800 dark:text-teal-200">{formatDate(selectedSlot.date)} · {formatTime(selectedSlot.startTime)} – {formatTime(selectedSlot.endTime)}</p>
+          <p className="mt-0.5 capitalize text-teal-700 dark:text-teal-300">{selectedSlot.mode} consultation · {formatBDT(selectedSlot.fee)}</p></div>}
+        <button onClick={book} disabled={booking} className="btn-primary mt-5 w-full !py-3"><CreditCard className="h-5 w-5" /> {booking ? "Reserving your slot…" : "Book & Pay"}</button>
+        <p className="mt-3 text-center text-xs leading-relaxed text-slate-400">Secure payment via SSLCommerz — bKash, Nagad, cards & net banking. Your slot is confirmed as soon as payment succeeds.</p>
+      </aside>
     </div>
   </div>;
 }
