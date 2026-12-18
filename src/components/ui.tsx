@@ -49,15 +49,15 @@ export const DEPT_STYLE: Record<string, { chip: string; card: string; pill: stri
 export function DeptCard({ dept }: { dept: { name: string; icon?: string; description?: string; doctorCount?: number } }) {
   const { t } = useLang();
   const st = DEPT_STYLE[dept.name] || DEPT_STYLE["General Medicine"];
-  return <Link href={`/doctors?department=${encodeURIComponent(dept.name)}`} className={`group relative flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-linear-to-b p-5 shadow-sm transition duration-300 hover:-translate-y-1.5 hover:shadow-xl dark:border-slate-800 ${st.card}`}>
+  return <Link href={`/doctors?department=${encodeURIComponent(dept.name)}`} className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-linear-to-b p-3.5 sm:rounded-3xl sm:p-5 shadow-sm transition duration-300 hover:-translate-y-1.5 hover:shadow-xl dark:border-slate-800 ${st.card}`}>
     <span className={`absolute -right-8 -top-8 h-28 w-28 rounded-full blur-2xl transition duration-300 group-hover:scale-150 ${st.glow}`} />
-    <span className="absolute -bottom-4 -right-3 rotate-12 text-slate-900/5 transition duration-300 group-hover:rotate-6 group-hover:scale-110 dark:text-white/5"><DeptIcon name={dept.icon || dept.name} className="h-24 w-24" /></span>
-    <span className={`relative flex h-16 w-16 items-center justify-center rounded-2xl bg-linear-to-br text-white shadow-lg transition duration-300 group-hover:-rotate-6 group-hover:scale-110 ${st.chip}`}><DeptIcon name={dept.icon || dept.name} className="h-8 w-8" /></span>
-    <h3 className="relative mt-4 text-lg font-extrabold leading-snug text-slate-900 dark:text-white">{dept.name}</h3>
-    {dept.description && <p className="relative mt-1.5 line-clamp-3 text-sm leading-relaxed text-slate-500 dark:text-slate-400">{dept.description}</p>}
-    <span className="relative mt-auto flex items-center justify-between pt-5">
-      <span className={`rounded-full px-3 py-1 text-xs font-bold ${st.pill}`}>{dept.doctorCount ?? 0} {t("common.specialists")}</span>
-      <span className={`flex h-9 w-9 items-center justify-center rounded-full text-white shadow-md transition duration-300 group-hover:translate-x-1 ${st.arrow}`}><ArrowRight className="h-4.5 w-4.5" /></span>
+    <span className="absolute -bottom-4 -right-3 rotate-12 text-slate-900/5 transition duration-300 group-hover:rotate-6 group-hover:scale-110 dark:text-white/5"><DeptIcon name={dept.icon || dept.name} className="h-16 w-16 sm:h-24 sm:w-24" /></span>
+    <span className={`relative flex h-11 w-11 items-center justify-center rounded-xl sm:h-16 sm:w-16 sm:rounded-2xl bg-linear-to-br text-white shadow-lg transition duration-300 group-hover:-rotate-6 group-hover:scale-110 ${st.chip}`}><DeptIcon name={dept.icon || dept.name} className="h-6 w-6 sm:h-8 sm:w-8" /></span>
+    <h3 className="relative mt-2.5 wrap-break-word text-sm font-extrabold leading-snug sm:mt-4 sm:text-lg text-slate-900 dark:text-white">{dept.name}</h3>
+    {dept.description && <p className="relative mt-1 line-clamp-2 text-xs leading-relaxed sm:mt-1.5 sm:line-clamp-3 sm:text-sm text-slate-500 dark:text-slate-400">{dept.description}</p>}
+    <span className="relative mt-auto flex items-center justify-between gap-1.5 pt-3 sm:pt-5">
+      <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold sm:px-3 sm:py-1 sm:text-xs ${st.pill}`}>{dept.doctorCount ?? 0} {t("common.specialists")}</span>
+      <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full sm:h-9 sm:w-9 text-white shadow-md transition duration-300 group-hover:translate-x-1 ${st.arrow}`}><ArrowRight className="h-4.5 w-4.5" /></span>
     </span>
   </Link>;
 }

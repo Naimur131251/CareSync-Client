@@ -112,8 +112,8 @@ export default function HomePage() {
     {/* Departments */}
     <section className="bg-white py-16 dark:bg-slate-900/50"><div className="mx-auto max-w-7xl px-4 sm:px-6">
       <Reveal><SectionHeading eyebrow={t("home.deptEyebrow")} title={t("home.deptTitle")} sub={t("home.deptSub")} /></Reveal>
-      {loading ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">{[1,2,3,4,5,6,7,8,9,10].map(i => <Skeleton key={i} className="h-56 rounded-3xl" />)}</div>
-      : <Stagger className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">{depts.map(d => <StaggerItem key={d.id} className="h-full"><DeptCard dept={d} /></StaggerItem>)}</Stagger>}
+      {loading ? <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-5">{[1,2,3,4,5,6,7,8,9,10].map(i => <Skeleton key={i} className="h-56 rounded-3xl" />)}</div>
+      : <Stagger className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-5">{depts.map(d => <StaggerItem key={d.id} className="h-full"><DeptCard dept={d} /></StaggerItem>)}</Stagger>}
     </div></section>
 
     {/* How it works */}

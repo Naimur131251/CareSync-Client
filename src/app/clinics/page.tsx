@@ -23,8 +23,8 @@ export default function ClinicsPage() {
     {error ? <div className="mt-10"><ErrorState message={error} onRetry={load} /></div> : <>
     <section className="mt-12">
       <Reveal><SectionHeading eyebrow={t("clinics.deptEyebrow")} title={t("clinics.deptTitle")} /></Reveal>
-      {loading ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">{Array.from({ length: 10 }).map((_, i) => <Skeleton key={i} className="h-56" />)}</div>
-      : depts.length ? <Stagger className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">{depts.map(d => <StaggerItem key={d.id} className="h-full"><DeptCard dept={d} /></StaggerItem>)}</Stagger>
+      {loading ? <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-5">{Array.from({ length: 10 }).map((_, i) => <Skeleton key={i} className="h-56" />)}</div>
+      : depts.length ? <Stagger className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-5">{depts.map(d => <StaggerItem key={d.id} className="h-full"><DeptCard dept={d} /></StaggerItem>)}</Stagger>
       : <EmptyState title={t("clinics.noDeptTitle")} sub={t("clinics.noDeptSub")} />}
     </section>
     <section className="mt-16">
