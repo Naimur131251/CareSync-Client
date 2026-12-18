@@ -131,7 +131,31 @@ export default function PatientDashboard() {
         </article>;
       })}</div>
       : <EmptyState title="No appointments yet" sub="When you book a specialist, your appointments, prescriptions and invoices will appear here."><Link href="/doctors" className="btn-primary">Find a Specialist</Link></EmptyState>
-    ) : null}
+    ) : tab === "payments" ? (
+      payments.length ? <div className="card overflow-x-auto">
+        <table className="w-full min-w-[720px] text-left text-sm">
+          <thead><tr className="border-b border-slate-100 text-xs uppercase tracking-wide text-slate-400 dark:border-slate-800">
+            <th className="px-5 py-3.5 font-semibold">Transaction</th><th className="px-5 py-3.5 font-semibold">Doctor</th><th className="px-5 py-3.5 font-semibold">Amount</th><th className="px-5 py-3.5 font-semibold">Method</th><th className="px-5 py-3.5 font-semibold">Date</th><th className="px-5 py-3.5 font-semibold">Status</th><th className="px-5 py-3.5 font-semibold">Invoice</th></tr></thead>
+          <tbody>{payments.map(p => { const paid = ["paid", "success"].includes((p.status || "").toLowerCase());
+            return <tr key={p.id} className="border-b border-slate-50 last:border-0 dark:border-slate-800/60">
+              <td className="break-all px-5 py-3.5 font-mono text-xs">{p.transactionId || p.id}</td>
+              <td className="px-5 py-3.5 font-medium text-slate-800 dark:text-slate-100">{p.doctorName || "—"}</td>
+              <td className="px-5 py-3.5 font-bold">{formatBDT(p.amount)}</td>
+              <td className="px-5 py-3.5 capitalize">{p.method || "SSLCommerz"}</td>
+              <td className="px-5 py-3.5">{formatDate(p.createdAt)}</td>
+              <td className="px-5 py-3.5"><StatusBadge status={p.status} /></td>
+              <td className="px-5 py-3.5">{paid ? <button onClick={() => downloadInvoice(p)} className="inline-flex items-center gap-1.5 rounded-lg bg-teal-50 px-3 py-1.5 text-xs font-bold text-teal-700 transition hover:bg-teal-100 dark:bg-teal-900/30 dark:text-teal-300"><Download className="h-3.5 w-3.5" /> PDF</button> : <span className="text-xs text-slate-400">—</span>}</td>
+            </tr>; })}</tbody>
+        </table></div>
+      : <EmptyState title="No payments yet" sub="Payments for your appointments will be listed here, with a downloadable PDF invoice for every paid booking." />
+    ) : (
+      saved.length ? <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">{saved.map(d => <DoctorCard key={d.id} doctor={d} saved={savedIds.includes(d.id)} onToggleSave={toggleSave} />)}</div>
+      : <EmptyState title="No saved specialists yet" sub="Tap the heart on any doctor card to keep your favourite specialists here for quick rebooking."><Link href="/doctors" className="btn-primary">Browse Specialists</Link></EmptyState>
+    )}
+    </div>
+    <div className="card mt-8 flex flex-wrap items-center justify-between gap-4 p-6">
+      <div className="flex items-center gap-3"><FileText className="h-8 w-8 text-teal-600" /><div><p className="font-bold text-slate-900 dark:text-white">Need another consultation?</p><p className="text-sm text-slate-500 dark:text-slate-400">Book a follow-up or see a new specialist in minutes.</p></div></div>
+      <Link href="/doctors" className="btn-primary">Book Appointment</Link>
     </div></>}
     <ConfirmDialog open={!!cancelTarget} danger busy={busy} title="Cancel this appointment?"
       message={cancelTarget ? `Your appointment with ${cancelTarget.doctorName || "the doctor"} on ${formatDate(cancelTarget.date)} at ${formatTime(cancelTarget.startTime)} will be cancelled and the slot released. This cannot be undone.` : ""}
