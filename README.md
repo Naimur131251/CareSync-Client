@@ -1,64 +1,148 @@
-# ShebaSlot
+<div align="center">
 
-**ShebaSlot** is a healthcare appointment platform for Bangladesh: patients find BMDC-verified specialists, book real open slots, pay securely through Stripe Checkout (test mode; SSLCommerz bKash/Nagad/cards integration is kept ready to enable by env) and receive prescriptions and PDF invoices in their dashboard. Doctors publish slots, run a patient queue and track analytics; admins verify doctors and audit the whole platform. An AI Health Assistant guides patients to the right department.
+  <h1><img src="https://raw.githubusercontent.com/Naimur131251/ShebaSlot/main/public/favicon.svg" width="30" height="30" alt="ShebaSlot logo" /> ShebaSlot</h1>
+  <p><strong>Your health, in sync with the right doctor.</strong></p>
+  <p>BMDC-verified healthcare appointment & telemedicine platform for Bangladesh.</p>
 
-- **Live client (Vercel):** https://shebaslot.vercel.app
-- **Live server (Render):** https://caresync-server-mlr2.onrender.com
+  <!-- Live Links Badges -->
+  <p>
+    <a href="https://shebaslot.vercel.app" target="_blank">
+      <img src="https://img.shields.io/badge/%F0%9F%8C%90_Live_Client-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Client" />
+    </a>
+    <a href="https://caresync-server-mlr2.onrender.com" target="_blank">
+      <img src="https://img.shields.io/badge/%F0%9F%9A%80_Live_Server-Render-46E3B7?style=for-the-badge&logo=render&logoColor=black" alt="Live Server" />
+    </a>
+  </p>
 
-## Test credentials
+  <!-- Tech Stack Badges -->
+  <p>
+    <img src="https://img.shields.io/badge/Next.js_16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js 16" />
+    <img src="https://img.shields.io/badge/React_19-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React 19" />
+    <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+    <img src="https://img.shields.io/badge/Tailwind_CSS_v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+    <img src="https://img.shields.io/badge/BetterAuth-7C3AED?style=for-the-badge&logo=betterauth&logoColor=white" alt="BetterAuth" />
+    <img src="https://img.shields.io/badge/Stripe-635BFF?style=for-the-badge&logo=stripe&logoColor=white" alt="Stripe" />
+  </p>
+
+</div>
+
+---
+
+## 📖 Overview
+
+**ShebaSlot** connects patients across Bangladesh with **BMDC-verified specialists** for seamless in-clinic and video consultations—eliminating waiting-room queues and phone-call guesswork.
+
+- **Patients** search specialists, book real-time open slots, pay securely via **Stripe Checkout** *(SSLCommerz bKash/Nagad/cards wired via env)*, and download branded **PDF invoices & prescriptions**.
+- **Doctors** manage appointment slots with overlap protection, run live patient queues, write digital prescriptions, and view analytics.
+- **Admins** verify doctor credentials (BMDC), manage user roles, audit transactions, and resolve support tickets.
+- **AI Health Assistant** analyzes symptoms (Bangla, Banglish & English) and recommends the right medical department and available doctors.
+
+---
+
+## 🔐 Demo Credentials
+
+> 💡 *Click-to-fill demo accounts are visible on the login page unless `NEXT_PUBLIC_SHOW_DEMO_LOGINS=false`.*
 
 | Role | Email | Password |
-| --- | --- | --- |
-| Admin | `admin@shebaslot.com` | `Admin@123` |
-| Doctor / Operator | `doctor@shebaslot.com` | `Doctor@123` |
-| Patient | `patient@shebaslot.com` | `Patient@123` |
+| :--- | :--- | :--- |
+| 🛡️ **Admin** | `admin@shebaslot.com` | `Admin@123` |
+| 👨‍⚕️ **Doctor / Operator** | `doctor@shebaslot.com` | `Doctor@123` |
+| 🧑‍💼 **Patient** | `patient@shebaslot.com` | `Patient@123` |
 
-The login page shows click-to-fill demo accounts unless `NEXT_PUBLIC_SHOW_DEMO_LOGINS=false`.
+---
 
-## Setup
+## ✨ Key Features
 
+<details open>
+<summary><b>🌐 Public & Discovery Experience</b></summary>
+<br>
+
+- **Smart Search & Filtering:** Server-side filtering, sorting, and pagination by specialty, city *(Dhaka, Chattogram, Rajshahi, Khulna, Sylhet, etc.)*, consultation fee, and ratings.
+- **Verified Doctor Profiles:** Displays qualifications, BMDC registration numbers, clinic details, patient reviews, and date-grouped open slots.
+- **AI Health Assistant:** Interactive symptom checker with suggested department badges, bookable doctor cards, prompt chips, and medical disclaimers.
+- **Bilingual & Theme Support:** Instant **বাংলা / English** toggle and flash-free **Dark / Light** mode persisted across sessions.
+- **Emergency & Support:** Quick access to national helplines (`999` / `16263`), interactive Dhaka clinic map, FAQ guide, and support ticket submission.
+
+</details>
+
+<details open>
+<summary><b>💳 Booking, Payments & PDF Generation</b></summary>
+<br>
+
+- **Real-Time Slot Locking:** Instant booking with race-condition (`409 Conflict`) handling to prevent double-booking.
+- **Multi-Gateway Payment Flow:** Stripe Checkout integration with server-side session verification, retry support for unpaid bookings, and an automatic demo checkout fallback when gateway keys are omitted.
+- **Instant PDF Invoices & Prescriptions:** Client-side `jsPDF` generation featuring doctor details, BMDC verification number, fee breakdown, transaction ID, medicines, and notes.
+
+</details>
+
+<details open>
+<summary><b>📊 Role-Based Dashboards</b></summary>
+<br>
+
+- **🧑‍💼 Patient Dashboard:** Track appointment statuses, cancel bookings with confirmation dialogs, view prescriptions, download payment invoices, leave 1–5 star reviews, and save favorite doctors.
+- **👨‍⚕️ Doctor Dashboard:** Monthly volume charts, KPI summary cards, slot scheduler with overlap prevention, live attendance queue (`Pending → Confirmed → In-Progress → Completed`), and prescription editor.
+- **🛡️ Admin Dashboard:** Platform-wide revenue & growth analytics, BMDC doctor verification workflow (`Approve / Reject / Suspend`), role management, transaction/appointment audits, and ticket resolution.
+- **🔔 Real-Time Notifications:** Navbar notification bell with unread badges for booking confirmations, status changes, prescription uploads, and 24-hour reminders.
+
+</details>
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Framework** | Next.js 16 (App Router), React 19, TypeScript |
+| **Styling & UI** | Tailwind CSS v4 (Teal/Emerald & Deep Navy theme), Framer Motion, Lucide Icons, Sonner Toasts |
+| **Authentication** | BetterAuth (Email/Password, Google OAuth, JWT Bearer Tokens) |
+| **Payments & Docs** | Stripe Checkout, SSLCommerz *(env-ready)*, jsPDF |
+| **Backend API** | Node.js, Express, MongoDB (`NEXT_PUBLIC_API_URL`) |
+
+---
+
+## ⚙️ Local Setup & Installation
+
+### 1. Clone & Install Dependencies
 ```bash
+git clone https://github.com/Naimur131251/ShebaSlot.git
+cd ShebaSlot
 npm install
-cp .env.example .env.local   # then fill in the values below
-npm run dev                  # http://localhost:3000
 ```
 
-Production: `npm run build && npm start` (port 3000). The client builds and runs with no env set — it defaults to the API at `http://localhost:5000` and shows friendly retry states if the server is unreachable.
+### 2. Configure Environment Variables
+```bash
+cp .env.example .env.local
+```
 
-## Environment variables
+| Variable | Required | Default | Description |
+| :--- | :---: | :--- | :--- |
+| `NEXT_PUBLIC_API_URL` | No | `http://localhost:5000` | Backend REST API base URL (Render URL in production). |
+| `NEXT_PUBLIC_IMGBB_API_KEY` | No | — | ImgBB API key for profile avatar uploads on `/profile`. |
+| `NEXT_PUBLIC_SHOW_DEMO_LOGINS` | No | `true` | Set to `false` to hide quick-fill demo credentials on `/login`. |
 
-| Variable | Required | Description |
-| --- | --- | --- |
-| `NEXT_PUBLIC_API_URL` | No | ShebaSlot server base URL. Defaults to `http://localhost:5000`. Set to the Render server URL in production. |
-| `NEXT_PUBLIC_IMGBB_API_KEY` | No | ImgBB API key enabling avatar photo upload on `/profile`. Without it, users paste an image URL. |
-| `NEXT_PUBLIC_SHOW_DEMO_LOGINS` | No | Set to `false` to hide the demo-credentials hint box on the login page. |
+### 3. Run the Application
+```bash
+# Development mode (http://localhost:3000)
+npm run dev
 
-## Features
+# Production build & start
+npm run build && npm start
+```
+> **Note:** The client runs out-of-the-box with zero environment variables configured and displays graceful retry states if the local backend is offline. The server repository is [ShebaSlot-Server](https://github.com/Naimur131251/ShebaSlot-Server).
 
-- **Public:** animated hero with specialty + city search, featured specialists, department browsing, trust metrics, testimonial slider, clinics & departments directory, How It Works guide with FAQ, About page, contact form with support tickets, emergency helplines (999 / 16263) and Dhaka map.
-- **Discovery & booking:** server-side search/filter/sort/pagination (department, city, fee range), doctor profiles with qualifications, BMDC registration, reviews and slots grouped by date, symptoms note, instant Book & Pay with double-booking (409) handling, wishlist hearts for patients.
-- **Payments:** Stripe Checkout (test mode) via server-issued `paymentUrl` with server-side verification on the success page; SSLCommerz checkout stays wired for later; labelled demo checkout when no gateway keys are set, success/fail/cancel landing pages, Pay Now retry for unpaid bookings, payment history with downloadable **PDF invoices** (jsPDF: doctor + BMDC number, fee breakdown, transaction ID, Paid confirmation).
-- **Patient dashboard:** appointment statuses, cancel with in-app confirm dialog, prescription/notes view, payment history, saved specialists.
-- **Doctor (operator) dashboard:** analytics cards + monthly volume chart, slot create/edit/delete with overlap protection, patient queue with attendance, status advancement (Pending → Confirmed → In-Progress → Completed), prescription + notes editor.
-- **Admin dashboard:** platform overview (revenue, users, doctors, pending approvals, top specialties, monthly chart), doctor verification (approve/reject/suspend/reactivate/verified badge with BMDC details), user role management, transaction audit, appointment audit, department management, support tickets.
-- **AI Health Assistant:** symptom chat with suggested department badge and bookable doctor cards, typing indicator, prompt chips and a permanent safety disclaimer.
-- **Auth: BetterAuth** — email/password with role-based dashboards, Google sign-in via the BetterAuth client (activates with server env keys), JWT-plugin bearer tokens, persistent sessions, profile editing with optional ImgBB avatar upload.
-- **UX:** dark/light theme (persisted, no flash), **Bangla/English language toggle** (persisted, navbar), Sonner toasts and in-app confirm dialogs (no browser dialogs), loading skeletons, empty and error states with retry, fully responsive mobile + desktop.
-- **Notifications & reminders:** navbar bell with unread count — booking reserved/confirmed, status changes, prescription-ready, cancellation and 24-hour appointment reminders for patients and doctors, mark read / mark all read.
-- **Reviews:** patients rate (1–5 stars + comment) a doctor after a completed appointment (one review per appointment); doctor profiles show the live average rating and all reviews.
-- **Prescription PDF:** patients and doctors download the prescription as a branded PDF (patient, doctor + BMDC, date, symptoms, medicines, notes, disclaimer) from the dashboard.
+---
 
-## Challenges & how they were solved
+## 🧩 Engineering Challenges & Solutions
 
-1. **Double-booking a slot** — two patients can tap the same slot at once. The client treats the server's `409` as a first-class outcome: it toasts a clear message, clears the selection and refetches fresh slots (`POST /api/appointments`, `GET /api/doctors/:id`). The same pattern guards doctor slot overlaps (`POST /api/slots`).
-2. **Payment lifecycle across gateways** — one booking flow must support real Stripe/SSLCommerz redirects, a same-origin demo checkout, and retry after failure. The server returns `{ paymentUrl, mode }` from `POST /api/appointments` and `POST /api/payments/retry`; the client navigates accordingly, and `/payment/demo` confirms via `POST /api/payments/demo/confirm` before landing on success/fail/cancel pages. Unpaid bookings stay visible with a Pay Now retry.
-3. **Role-guarded dashboards with persistent auth** — the BetterAuth JWT lives in `localStorage` (`caresync-token` / `caresync-user`) and revalidates via `GET /api/auth/me`. The shared `DashboardShell` waits for auth hydration before redirecting, sends logged-out users to `/login`, and bounces wrong-role users to their own dashboard with a toast — so refreshes never flash or misroute.
-4. **Trust signals for medical data** — patients must see *why* a doctor is trustworthy. Profiles surface BMDC registration, qualifications, clinic and reviews (`GET /api/doctors/:id`), admin verification actions (`PUT /api/admin/doctors/:id/verify`) control the Verified badge, and every PDF invoice reprints the doctor's BMDC number next to the transaction ID.
+| Challenge | Architectural Solution |
+| :--- | :--- |
+| **1. Concurrent Double-Booking** | Treated HTTP `409` responses as a first-class UI flow—displaying a clear Sonner toast, resetting slot selection, and refetching live slots (`POST /api/appointments`, `GET /api/doctors/:id`). Applied identical overlap guards to doctor slot creation (`POST /api/slots`). |
+| **2. Unified Multi-Gateway Payments** | Standardized checkout initiation via `{ paymentUrl, mode }` from `POST /api/appointments` and `POST /api/payments/retry`—seamlessly routing between Stripe, SSLCommerz, or `/payment/demo` while preserving retry options for unpaid bookings. |
+| **3. Flash-Free Role Guarding** | Stored BetterAuth JWTs in `localStorage` and revalidated via `GET /api/auth/me`. `DashboardShell` waits for hydration before routing—preventing unauthorized access flashes and redirecting mismatched roles cleanly. |
+| **4. Healthcare Trust & Verification** | Surfaced BMDC registration numbers across doctor profiles, admin verification controls (`PUT /api/admin/doctors/:id/verify`), and reprinted verified BMDC IDs alongside transaction IDs on every PDF invoice. |
 
-## Tech stack
+---
 
-- **Next.js 16** (App Router) + **React 19** + **TypeScript**
-- **Tailwind CSS v4** (class-based dark mode) — teal/emerald + deep navy healthcare design
-- **Framer Motion** hero animation, **Lucide** icons, **Sonner** toasts
-- **jsPDF** client-side invoice generation
-- Talks to the ShebaSlot Express/MongoDB server over the documented REST API (`NEXT_PUBLIC_API_URL`)
+<div align="center">
+  <p>Made with ❤️ in Bangladesh · <strong>ShebaSlot © 2026</strong></p>
+</div>
