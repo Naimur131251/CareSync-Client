@@ -14,7 +14,7 @@ import { formatBDT, formatDate, formatTime } from "@/src/lib/format";
 import type { Doctor, Review, Slot } from "@/src/lib/types";
 export default function DoctorDetailPage() {
   const { id } = useParams<{ id: string }>(); const router = useRouter(); const { user } = useAuth(); const { t } = useLang();
-  const modeLabel = (m?: string) => m === "video" ? t("mode.video") : m === "in-clinic" ? t("mode.inClinic") : m;
+  const modeLabel = (m?: string) => m === "Online" || m === "video" ? t("mode.video") : m === "In-Person" || m === "in-clinic" ? t("mode.inClinic") : m;
   const [doctor, setDoctor] = useState<Doctor | null>(null); const [slots, setSlots] = useState<Slot[]>([]); const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true); const [error, setError] = useState("");
   const [selected, setSelected] = useState<string>(""); const [symptoms, setSymptoms] = useState(""); const [phone, setPhone] = useState(""); const [booking, setBooking] = useState(false);

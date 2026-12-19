@@ -61,12 +61,12 @@ export default function AdminDashboard() {
     {loading ? <div className="space-y-4"><div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">{[1,2,3,4].map(i => <Skeleton key={i} className="h-32" />)}</div><Skeleton className="h-80 w-full" /></div>
     : tab === "overview" ? <>
       <Stagger className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-        <StaggerItem className="h-full [&>*]:h-full"><StatCard label={t("admin.statRevenue")} value={formatBDT(overview?.totalRevenue)} icon={<Wallet className="h-5 w-5" />} /></StaggerItem>
-        <StaggerItem className="h-full [&>*]:h-full"><StatCard label={t("admin.statUsers")} value={String(overview?.totalUsers ?? 0)} icon={<Users className="h-5 w-5" />} /></StaggerItem>
-        <StaggerItem className="h-full [&>*]:h-full"><StatCard label={t("admin.statDoctors")} value={String(overview?.totalDoctors ?? 0)} icon={<ShieldCheck className="h-5 w-5" />} /></StaggerItem>
-        <StaggerItem className="h-full [&>*]:h-full"><StatCard label={t("admin.statPendingApprovals")} value={String(overview?.pendingDoctors ?? 0)} icon={<Clock className="h-5 w-5" />} /></StaggerItem>
-        <StaggerItem className="h-full [&>*]:h-full"><StatCard label={t("admin.statActiveAppts")} value={String(overview?.activeAppointments ?? 0)} icon={<CalendarCheck className="h-5 w-5" />} /></StaggerItem>
-        <StaggerItem className="h-full [&>*]:h-full"><StatCard label={t("operator.statTotalAppts")} value={String(overview?.totalAppointments ?? 0)} icon={<BarChart3 className="h-5 w-5" />} /></StaggerItem>
+        <StaggerItem className="h-full *:h-full"><StatCard label={t("admin.statRevenue")} value={formatBDT(overview?.totalRevenue)} icon={<Wallet className="h-5 w-5" />} /></StaggerItem>
+        <StaggerItem className="h-full *:h-full"><StatCard label={t("admin.statUsers")} value={String(overview?.totalUsers ?? 0)} icon={<Users className="h-5 w-5" />} /></StaggerItem>
+        <StaggerItem className="h-full *:h-full"><StatCard label={t("admin.statDoctors")} value={String(overview?.totalDoctors ?? 0)} icon={<ShieldCheck className="h-5 w-5" />} /></StaggerItem>
+        <StaggerItem className="h-full *:h-full"><StatCard label={t("admin.statPendingApprovals")} value={String(overview?.pendingDoctors ?? 0)} icon={<Clock className="h-5 w-5" />} /></StaggerItem>
+        <StaggerItem className="h-full *:h-full"><StatCard label={t("admin.statActiveAppts")} value={String(overview?.activeAppointments ?? 0)} icon={<CalendarCheck className="h-5 w-5" />} /></StaggerItem>
+        <StaggerItem className="h-full *:h-full"><StatCard label={t("operator.statTotalAppts")} value={String(overview?.totalAppointments ?? 0)} icon={<BarChart3 className="h-5 w-5" />} /></StaggerItem>
       </Stagger>
       <Reveal><div className="mt-6 grid items-start gap-6 xl:grid-cols-3">
         <section className="card p-6 xl:col-span-2">
@@ -99,6 +99,7 @@ export default function AdminDashboard() {
                 <p><span className="font-semibold">{t("admin.qualificationsLabel")}</span> {d.qualifications || "—"}</p>
                 <p><span className="font-semibold">{t("admin.clinicLabel")}</span> {d.clinic || "—"}{d.city ? `, ${d.city}` : ""}</p>
                 <p><span className="font-semibold">{t("admin.ratingLabel")}</span> {Number(d.rating || 0).toFixed(1)} ({d.reviewsCount || 0} {t("common.reviews")})</p>
+                <p><span className="font-semibold">{t("admin.certificateLabel")}</span> {d.certificateUrl ? <a href={d.certificateUrl} target="_blank" rel="noreferrer" className="font-semibold text-teal-600 underline dark:text-teal-400">{t("admin.viewCertificate")}</a> : "—"}</p>
               </div>
             </div>
           </div>

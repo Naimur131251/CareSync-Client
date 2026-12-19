@@ -13,12 +13,12 @@ import { downloadPrescriptionPdf } from "@/src/lib/prescription";
 const NEXT: Record<string, string> = { pending: "Confirmed", confirmed: "In-Progress", "in-progress": "Completed" };
 export default function OperatorDashboard() {
   const { t, lang } = useLang();
-  const modeLabel = (m?: string) => m === "video" ? t("mode.video") : m === "in-clinic" ? t("mode.inClinic") : m;
+  const modeLabel = (m?: string) => m === "Online" || m === "video" ? t("mode.video") : m === "In-Person" || m === "in-clinic" ? t("mode.inClinic") : m;
   const statusLabel = (s: string) => lang === "bn" ? t(({ Confirmed: "status.confirmed", "In-Progress": "status.inProgress", Completed: "status.completed" } as Record<string, string>)[s] || s) : s;
   const [analytics, setAnalytics] = useState<any>(null);
   const [slots, setSlots] = useState<Slot[]>([]); const [queue, setQueue] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true); const [error, setError] = useState("");
-  const [form, setForm] = useState({ date: "", startTime: "10:00", endTime: "10:30", fee: "", mode: "video" });
+  const [form, setForm] = useState({ date: "", startTime: "10:00", endTime: "10:30", fee: "", mode: "Online" });
   const [editing, setEditing] = useState<Slot | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Slot | null>(null); const [busy, setBusy] = useState(false);
   const [drafts, setDrafts] = useState<Record<string, { prescription: string; notes: string }>>({});
@@ -47,7 +47,7 @@ export default function OperatorDashboard() {
     try {
       if (editing) { await apiPut(`/api/slots/${editing.id}`, payload); toast.success(t("operator.slotUpdated")); setEditing(null); }
       else { await apiPost("/api/slots", payload); toast.success(t("operator.slotPublished")); }
-      setForm({ date: "", startTime: "10:00", endTime: "10:30", fee: "", mode: "video" }); load();
+      setForm({ date: "", startTime: "10:00", endTime: "10:30", fee: "", mode: "Online" }); load();
     } catch (err: any) {
       if (err.status === 409) toast.error(t("operator.slotOverlap"));
       else toast.error(err.message);
@@ -94,10 +94,10 @@ export default function OperatorDashboard() {
       </div></Reveal>;
     })()}
     <Stagger className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-      <StaggerItem className="h-full [&>*]:h-full"><StatCard label={t("operator.statTotalAppts")} value={loading ? "…" : String(analytics?.totalAppointments ?? 0)} icon={<Users className="h-5 w-5" />} /></StaggerItem>
-      <StaggerItem className="h-full [&>*]:h-full"><StatCard label={t("operator.statRevenue")} value={loading ? "…" : formatBDT(analytics?.revenue)} icon={<Wallet className="h-5 w-5" />} /></StaggerItem>
-      <StaggerItem className="h-full [&>*]:h-full"><StatCard label={t("operator.statRating")} value={loading ? "…" : `${Number(analytics?.avgRating || 0).toFixed(1)} / 5`} icon={<Star className="h-5 w-5" />} /></StaggerItem>
-      <StaggerItem className="h-full [&>*]:h-full"><StatCard label={t("dash.completedConsultations")} value={loading ? "…" : String(analytics?.completedCount ?? 0)} icon={<CalendarCheck className="h-5 w-5" />} /></StaggerItem>
+      <StaggerItem className="h-full *:h-full"><StatCard label={t("operator.statTotalAppts")} value={loading ? "…" : String(analytics?.totalAppointments ?? 0)} icon={<Users className="h-5 w-5" />} /></StaggerItem>
+      <StaggerItem className="h-full *:h-full"><StatCard label={t("operator.statRevenue")} value={loading ? "…" : formatBDT(analytics?.revenue)} icon={<Wallet className="h-5 w-5" />} /></StaggerItem>
+      <StaggerItem className="h-full *:h-full"><StatCard label={t("operator.statRating")} value={loading ? "…" : `${Number(analytics?.avgRating || 0).toFixed(1)} / 5`} icon={<Star className="h-5 w-5" />} /></StaggerItem>
+      <StaggerItem className="h-full *:h-full"><StatCard label={t("dash.completedConsultations")} value={loading ? "…" : String(analytics?.completedCount ?? 0)} icon={<CalendarCheck className="h-5 w-5" />} /></StaggerItem>
     </Stagger>
     <div className="mt-6 grid items-start gap-6 xl:grid-cols-3">
       <Reveal className="xl:col-span-2"><section className="card p-6">
@@ -118,11 +118,11 @@ export default function OperatorDashboard() {
           <div className="grid grid-cols-2 gap-3">
             <div><label className="label" htmlFor="fee">{t("operator.feeBdtShort")}</label><input id="fee" type="number" min="0" required value={form.fee} onChange={e => set("fee", e.target.value)} placeholder="1000" className="input" /></div>
             <div><label className="label" htmlFor="mode">{t("operator.modeLabel")}</label>
-              <select id="mode" value={form.mode} onChange={e => set("mode", e.target.value)} className="input"><option value="video">{t("operator.videoCall")}</option><option value="in-clinic">{t("operator.inClinic")}</option></select></div>
+              <select id="mode" value={form.mode} onChange={e => set("mode", e.target.value)} className="input"><option value="Online">{t("operator.videoCall")}</option><option value="In-Person">{t("operator.inClinic")}</option></select></div>
           </div>
           <div className="flex gap-2.5">
             <button disabled={busy} className="btn-primary flex-1">{busy ? t("common.saving") : editing ? t("operator.updateSlot") : t("operator.publishSlot")}</button>
-            {editing && <button type="button" onClick={() => { setEditing(null); setForm({ date: "", startTime: "10:00", endTime: "10:30", fee: "", mode: "video" }); }} className="btn-outline">{t("common.cancel")}</button>}
+            {editing && <button type="button" onClick={() => { setEditing(null); setForm({ date: "", startTime: "10:00", endTime: "10:30", fee: "", mode: "Online" }); }} className="btn-outline">{t("common.cancel")}</button>}
           </div>
         </form>
       </section>
