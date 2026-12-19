@@ -9,15 +9,9 @@ import { PageEnter, Reveal } from "@/src/components/Animate";
 import { useAuth } from "@/src/lib/auth";
 import { useLang } from "@/src/lib/i18n";
 import { dashboardPath } from "@/src/lib/types";
-const DEMO = [
-  { labelKey: "auth.demoAdmin", email: "admin@shebaslot.com", password: "Admin@123" },
-  { labelKey: "auth.demoDoctor", email: "doctor@shebaslot.com", password: "Doctor@123" },
-  { labelKey: "auth.demoPatient", email: "patient@shebaslot.com", password: "Patient@123" },
-];
 export default function LoginPage() {
   const { user, loading, login } = useAuth(); const router = useRouter(); const { t } = useLang();
   const [email, setEmail] = useState(""); const [password, setPassword] = useState(""); const [busy, setBusy] = useState(false);
-  const showDemo = process.env.NEXT_PUBLIC_SHOW_DEMO_LOGINS !== "false";
   useEffect(() => { if (!loading && user) router.replace(dashboardPath(user.role)); }, [user, loading, router]);
   const submit = async (e: FormEvent) => {
     e.preventDefault(); setBusy(true);
@@ -38,14 +32,5 @@ export default function LoginPage() {
       <GoogleButton />
       <p className="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">{t("auth.newTo")}<Link href="/register" className="font-bold text-teal-600 hover:underline dark:text-teal-400">{t("auth.createAccount")}</Link></p>
     </form></Reveal>
-    {showDemo && <Reveal delay={0.1}><div className="mt-5 rounded-2xl border border-teal-200 bg-teal-50 p-5 dark:border-teal-900/50 dark:bg-teal-900/20">
-      <p className="text-sm font-bold text-teal-800 dark:text-teal-200">{t("auth.demoHeading")}</p>
-      <div className="mt-3 space-y-2">{DEMO.map(d =>
-        <button key={d.email} onClick={() => { setEmail(d.email); setPassword(d.password); toast.info(t("auth.demoFilled").replace("{label}", t(d.labelKey))); }}
-          className="flex w-full items-center justify-between gap-3 rounded-xl bg-white px-4 py-2.5 text-left text-sm shadow-sm transition hover:shadow dark:bg-slate-900">
-          <span className="font-bold text-slate-800 dark:text-slate-100">{t(d.labelKey)}</span>
-          <span className="truncate text-xs text-slate-500">{d.email} · {d.password}</span>
-        </button>)}</div>
-    </div></Reveal>}
   </div>;
 }
