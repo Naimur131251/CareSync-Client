@@ -1,8 +1,8 @@
-# ShebaSlot — Client
+# ShebaSlot
 
 **ShebaSlot** is a healthcare appointment platform for Bangladesh: patients find BMDC-verified specialists, book real open slots, pay securely through Stripe Checkout (test mode; SSLCommerz bKash/Nagad/cards integration is kept ready to enable by env) and receive prescriptions and PDF invoices in their dashboard. Doctors publish slots, run a patient queue and track analytics; admins verify doctors and audit the whole platform. An AI Health Assistant guides patients to the right department.
 
-- **Live client (Vercel):** https://caresync-client-eosin.vercel.app
+- **Live client (Vercel):** https://shebaslot.vercel.app
 - **Live server (Render):** https://caresync-server-mlr2.onrender.com
 
 ## Test credentials
