@@ -7,7 +7,7 @@ import { AuthProvider } from "@/src/lib/auth";
 import { LanguageProvider } from "@/src/lib/i18n";
 export const metadata: Metadata = {
   title: "ShebaSlot — Find Verified Doctors & Book Appointments in Bangladesh",
-  description: "Search verified specialists across Bangladesh, pick a real appointment slot, pay securely with SSLCommerz and get your consultation — all in one place.",
+  description: "Search verified specialists across Bangladesh, pick a real appointment slot, pay securely online and get your consultation — all in one place.",
   icons: { icon: "/favicon.svg" },
 };
 const themeScript = `(function(){try{var t=localStorage.getItem('caresync-theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}}catch(e){}})();`;

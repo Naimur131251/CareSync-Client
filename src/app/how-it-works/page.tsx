@@ -57,7 +57,7 @@ export default function HowItWorksPage() {
         <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-50 text-teal-600 dark:bg-teal-900/30 dark:text-teal-300"><CreditCard className="h-6 w-6" /></span>
         <h2 className="mt-4 text-xl font-bold text-slate-900 dark:text-white">{t("how.paymentsTitle")}</h2>
         <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-          <li>{t("how.pay1a")}<strong>SSLCommerz</strong>{t("how.pay1b")}</li>
+          <li>{t("how.pay1a")}<strong>Stripe</strong>{t("how.pay1b")}</li>
           <li>{t("how.pay2")}</li>
           <li>{t("how.pay3")}</li>
           <li>{t("how.pay4a")}<strong>PDF invoice</strong>{t("how.pay4b")}</li>
